@@ -270,7 +270,7 @@ async function clientAction(act, id) {
       const box = document.createElement('div');
       box.className = 'share-box';
       box.innerHTML = `🔗 Link de convite (somente leitura) para <strong>${esc(c.name)}</strong>:<br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <span class="note">Quem tiver o link vê o histórico e as métricas, sem poder editar. Gere um novo link para atualizar os dados.</span>`;
-      btn.closest('.history-item').appendChild(box);
+      document.getElementById(`wa-menu-${id}`).parentElement.appendChild(box);
       box.querySelector('[data-copy]').addEventListener('click', (e) => { navigator.clipboard.writeText(link); e.target.textContent = '✅ Copiado!'; });
     } catch (e) {
       alert('Não consegui criar o link. Provavelmente falta liberar a regra de compartilhamento no Firebase (o Vicente já sabe o passo).');
