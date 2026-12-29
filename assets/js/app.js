@@ -179,8 +179,11 @@ document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"]')
     const id = a.getAttribute('href').slice(1);
     if (id === 'calculadora') return;
     e.preventDefault();
-    ['faixas','diagnostico','produtos','drenar'].forEach((s) => { document.getElementById(s).hidden = s !== id; });
-    if (id === 'duvidas') { document.getElementById('duvidas').hidden = false; document.body.style.overflow = 'hidden'; return; }
-    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = s !== id; });
+    document.body.style.overflow = 'hidden';
   });
 });
+
+document.querySelectorAll('.topic-back').forEach((b) => b.addEventListener('click', () => {
+  b.closest('section').hidden = true; document.body.style.overflow = '';
+}));

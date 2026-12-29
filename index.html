@@ -290,7 +290,9 @@
       </div>
     </section>
 
-    <section id="faixas" class="card" hidden>
+    <section id="faixas" class="pool-screen" hidden>
+      <button class="ghost pool-back topic-back">← Voltar</button>
+      <div class="card">
       <h2>2. Faixas ideais</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Parâmetro</th><th>Faixa ideal</th><th>Alvo</th><th>Limite aceitável</th><th>Pra que serve</th></tr></thead>
@@ -304,9 +306,11 @@
       </table></div>
       <p class="note">“Limite aceitável” é a zona de tolerância: fora da faixa ideal, mas ainda sem prejuízo — corrija na rotina, sem pressa. Passou do limite, corrija antes de usar a piscina.</p>
       <p class="note">Ordem de rotina: <strong>alcalinidade → pH → cloro</strong>. No resgate (vai drenar), a alcalinidade vai por último, pra não jogar bicarbonato pelo ralo.</p>
-    </section>
+    </div></section>
 
-    <section id="diagnostico" class="card" hidden>
+    <section id="diagnostico" class="pool-screen" hidden>
+      <button class="ghost pool-back topic-back">← Voltar</button>
+      <div class="card">
       <h2>3. Diagnóstico pela cor da água</h2>
       <div class="grid cards">
         <article><h3>🟢 Verde</h3><p>Alga viva. Baixar o pH pra 7,0–7,2 → supercloração (dose forte de cloro, o “choque”) → esperar 12h → algicida de choque sem cobre → decantar (fazer a sujeira afundar) → aspirar drenando (aspirar o fundo jogando a água fora) → corrigir alcalinidade, pH e cloro.</p></article>
@@ -314,9 +318,11 @@
         <article><h3>💎 Cristalina</h3><p>Rotina: peneirar, bordas, aspirar filtrando, manter alcalinidade 100, pH 7,4, cloro 2–3 ppm e algicida semanal.</p></article>
         <article><h3>👱‍♀️ Cabelo loiro verde</h3><p>Não é o cloro: é <strong>cobre</strong> de algicida barato oxidado (que grudou no cabelo). Use algicida livre de cobre.</p></article>
       </div>
-    </section>
+    </div></section>
 
-    <section id="produtos" class="card" hidden>
+    <section id="produtos" class="pool-screen" hidden>
+      <button class="ghost pool-back topic-back">← Voltar</button>
+      <div class="card">
       <h2>4. Biblioteca de produtos</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Produto</th><th>Pra quê</th><th>Dose de referência / 1.000 L</th><th>Cuidado</th></tr></thead>
@@ -343,9 +349,11 @@
         </tbody>
       </table></div>
       <p class="note"><strong>Receita do sol:</strong> cianúrico entre 30–50 ppm (se faltar, adicione ácido cianúrico uma vez: 1 g/1.000 L sobe 1 ppm) + hipoclorito de cálcio na rotina e no choque, aplicado no fim da tarde. Assim o guarda-sol fica no tamanho certo pra sempre.</p>
-    </section>
+    </div></section>
 
-    <section id="drenar" class="card" hidden>
+    <section id="drenar" class="pool-screen" hidden>
+      <button class="ghost pool-back topic-back">← Voltar</button>
+      <div class="card">
       <h2>5. Drenar água: quando precisa e como fazer</h2>
       <p class="note">Tem coisa que <strong>nenhum produto tira</strong> da água: cianúrico alto, dureza cálcica alta, excesso de sais (TDS — total de sólidos dissolvidos, a “sujeira invisível” acumulada) e sal demais em piscina de gerador de sal só saem <strong>diluindo</strong> — tirando parte da água e completando com água nova. É como suco forte demais: não adianta mexer, tem que botar mais água.</p>
       <div class="save-bar" id="drain-calc">
@@ -402,7 +410,7 @@
         <li>Depois de diluir, <strong>troque o tipo de cloro</strong> para hipoclorito de cálcio, senão o cianúrico sobe de novo em poucos meses.</li>
       </ul>
       <p class="note">A mesma diluição serve para <strong>dureza cálcica acima de 400 ppm</strong> (alvo ~300, o número que você quer) e para água “velha” que não responde mais a produto nenhum.</p>
-    </section>
+    </div></section>
 
     <section id="duvidas" class="pool-screen" hidden>
       <button id="duvidas-back" class="ghost pool-back">← Voltar</button>
@@ -445,7 +453,7 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=13"></script>
+  <script type="module" src="assets/js/app.js?v=14"></script>
   <script type="module" src="assets/js/firebase.js?v=48"></script>
 </body>
 </html>
