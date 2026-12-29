@@ -153,3 +153,5 @@ section[id], #campos, #result { scroll-margin-top: 14px; }
 .pro-toggle input{width:24px;height:24px;accent-color:#ea580c;flex:none}
 
 .menu-links a[hidden]{display:none!important}
+
+.save-bar .grid{grid-template-columns:1fr}

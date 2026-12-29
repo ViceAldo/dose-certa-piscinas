@@ -27,7 +27,8 @@ let user = null;
 const APPEARANCE = { clear: 'Cristalina', cloudy: 'Leitosa', 'green-light': 'Verde clara', 'green-dark': 'Verde escura' };
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
-function setStatus(msg) { $('account-status').textContent = msg; const s=$('save-status'); if(s) s.textContent = msg; }
+function setStatus(msg) { $('account-status').textContent = msg; }
+function setSaveStatus(msg) { $('save-status').textContent = msg; }
 
 async function loadPoolProfile() {
   const snap = await getDoc(doc(db, 'users', user.uid, 'pools', 'principal'));
@@ -60,7 +61,7 @@ async function saveTest() {
   };
   await savePoolProfile();
   await addDoc(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), test);
-  setStatus('✅ Teste salvo no seu histórico!');
+  setSaveStatus('✅ Teste salvo no seu histórico!');
   loadHistory();
 }
 
@@ -128,7 +129,7 @@ $('login-btn').addEventListener('click', async () => {
 });
 $('save-test-btn').addEventListener('click', async () => {
   try { await saveTest(); }
-  catch (e) { setStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  catch (e) { setSaveStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
 });
 
 $('menu-account-btn').addEventListener('click', async () => {
