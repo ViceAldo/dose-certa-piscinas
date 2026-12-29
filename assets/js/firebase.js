@@ -121,7 +121,7 @@ onAuthStateChanged(auth, async (u) => {
   $('account-box').hidden = !u;
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
-    renderPoolData({ volume: num('volume'), chlorineType: num('chlorineType') });
+    renderPoolData(null);
     try { await loadPoolProfile(); await loadHistory(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
@@ -251,7 +251,11 @@ function loadIntoCalculator(t) {
 
 
 function renderPoolData(p) {
-  $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${p.volume ? Number(p.volume).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
+  if (!p || !p.volume) {
+    $('pool-data').innerHTML = '<strong>🏊 Você ainda não cadastrou sua piscina</strong><div class="history-nums">Preencha nome, volume e tipo de cloro aqui embaixo e toque em Salvar. Depois disso, a calculadora já abre com os dados da sua piscina toda vez que você entrar.</div>';
+    return;
+  }
+  $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${Number(p.volume).toLocaleString('pt-BR')} litros · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
 }
 $('save-pool-btn').addEventListener('click', async () => {
   if (!user) return;
