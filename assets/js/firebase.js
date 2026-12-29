@@ -5,7 +5,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy, serverTimestamp }
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, setDoc, getDoc, query, orderBy, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -66,6 +66,14 @@ async function saveTest() {
     used: [...document.querySelectorAll('.used-input')].filter(i=>i.value.trim()).map(i=>`${i.dataset.title}: indicado ${i.dataset.dose}, usado ${i.value.trim()}`).join('; '), note: $('save-note').value.trim(), price: num('save-price') || null,
   };
   const target = $('save-target').value;
+  if (editingRecord) {
+    const { date, time, createdAt, ...rest } = test;
+    await updateDoc(doc(db, ...editingRecord.path, editingRecord.id), rest);
+    setSaveStatus('✅ Registro atualizado!');
+    editingRecord = null;
+    loadHistory(); loadClients();
+    return;
+  }
   if (target) {
     await addDoc(collection(db, 'users', user.uid, 'clients', target, 'visits'), test);
     const c = clients.find((x) => x.id === target);
@@ -103,14 +111,21 @@ async function loadHistory() {
         <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
-        <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
+        <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
       </div>`).join('')}`).join('');
   const all = [...byMonth.values()].flat();
   renderMetrics($('history-tools'), all, 'Minha piscina');
   box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
-    if (e.target.closest('.history-del') || e.target.closest('.export-check')) return;
+    if (e.target.closest('.history-del') || e.target.closest('.export-check') || e.target.closest('[data-edit-test]')) return;
     const t = all.find((x) => x.id === el.dataset.load);
     if (t) loadIntoCalculator(t);
+  }));
+  box.querySelectorAll('[data-edit-test]').forEach((btn) => btn.addEventListener('click', () => {
+    const t = all.find((x) => x.id === btn.dataset.editTest);
+    if (!t) return;
+    editingRecord = { path: ['users', user.uid, 'pools', 'principal', 'tests'], id: t.id };
+    loadIntoCalculator(t);
+    setSaveStatus('✏️ Editando registro: corrija os números, veja a receita e toque em Salvar para atualizar o mesmo registro.');
   }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
     if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
@@ -170,6 +185,7 @@ $('pool-back').addEventListener('click', closePoolScreen);
 // ---- Modo profissional: clientes ----
 let clients = [];
 let editingClientId = null;
+let editingRecord = null; // {path:[...], id}
 function confirmBox(title, text, okLabel = 'Excluir') {
   return new Promise((resolve) => {
     const o = document.createElement('div');
@@ -251,8 +267,16 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
     renderMetrics($('client-metrics'), visits, c.name);
+    $('client-detail').querySelectorAll('[data-edit-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const v = visits.find((x) => x.id === btn.dataset.editVisit);
+      if (!v) return;
+      editingRecord = { path: ['users', user.uid, 'clients', id, 'visits'], id: v.id };
+      loadIntoCalculator(v);
+      setSaveStatus('✏️ Editando visita: corrija os números, veja a receita e toque em Salvar para atualizar o mesmo registro.');
+    }));
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
@@ -260,7 +284,7 @@ async function clientAction(act, id) {
       clientAction('hist', id);
     }));
     $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', (e) => {
-      if (e.target.closest('[data-del-visit]') || e.target.closest('.export-check')) return;
+      if (e.target.closest('[data-del-visit]') || e.target.closest('.export-check') || e.target.closest('[data-edit-visit]')) return;
       const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
       if (v) loadIntoCalculator({ ...v, volume: c.volume });
     }));
