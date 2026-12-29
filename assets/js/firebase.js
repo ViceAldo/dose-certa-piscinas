@@ -199,6 +199,7 @@ async function clientAction(act, id) {
     if (c.chlorineType) $('chlorineType').value = String(c.chlorineType);
     $('volume').dispatchEvent(new Event('input'));
     $('clientes').hidden = true; document.body.style.overflow = '';
+    $('save-target').value = id;
     document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
   }
   if (act === 'save') {
