@@ -55,7 +55,7 @@ async function saveTest() {
   if (!user) return;
   const test = {
     createdAt: serverTimestamp(),
-    date: new Date().toISOString().slice(0, 10),
+    date: new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
     volume: num('volume'),
     appearance: $('appearance').value,
     ph: num('ph'), alkalinity: num('alkalinity'), chlorine: num('chlorine'),
@@ -99,7 +99,7 @@ async function loadHistory() {
     <h3 class="history-month">📅 ${month}</h3>
     ${tests.map((t) => `
       <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora">
-        <strong>${t.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
+        <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
         <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
@@ -112,6 +112,7 @@ async function loadHistory() {
     if (t) loadIntoCalculator(t);
   }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
+    if (!confirm('Excluir este registro do histórico? Não tem volta.')) return;
     await deleteDoc(doc(db, 'users', user.uid, 'pools', 'principal', 'tests', btn.dataset.id));
     loadHistory();
   }));
@@ -214,7 +215,7 @@ async function clientAction(act, id) {
   }
   if (act === 'save') {
     await addDoc(collection(db, 'users', user.uid, 'clients', id, 'visits'), {
-      date: new Date().toISOString().slice(0, 10), createdAt: serverTimestamp(),
+      date: new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), createdAt: serverTimestamp(),
       appearance: $('appearance').value, ph: num('ph'), alkalinity: num('alkalinity'),
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
@@ -226,10 +227,19 @@ async function clientAction(act, id) {
   if (act === 'hist') {
     const q = query(collection(db, 'users', user.uid, 'clients', id, 'visits'), orderBy('date', 'desc'));
     const snap = await getDocs(q);
-    $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3>` + (snap.empty
+    const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><strong>${v.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div></div>`; }).join(''));
-    $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', () => {
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+    renderMetrics($('client-metrics'), visits, c.name);
+    $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!confirm('Excluir este registro do histórico? Não tem volta.')) return;
+      await deleteDoc(doc(db, 'users', user.uid, 'clients', id, 'visits', btn.dataset.delVisit));
+      clientAction('hist', id);
+    }));
+    $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-del-visit]')) return;
       const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
       if (v) loadIntoCalculator({ ...v, volume: c.volume });
     }));
