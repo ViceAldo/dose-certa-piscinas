@@ -293,7 +293,9 @@ async function clientAction(act, id) {
           <button data-new>Gerar código novo</button>
           <button data-cancel>Cancelar convite</button>
         </div>
-        <p style="margin-top:10px"><a href="${link}" target="_blank">${link}</a></p>`;
+        <p style="margin-top:10px"><a href="${link}" target="_blank">${link}</a></p>
+        <div class="invite-actions"><button data-collapse>▲ Recolher</button></div>`;
+      box.querySelector('[data-collapse]').addEventListener('click', () => box.remove());
       box.querySelector('[data-share]').addEventListener('click', async () => {
         const text = `Acompanhe a piscina de ${c.name} pelo Dose Certa Piscinas. Código: ${code} · Link: ${link}`;
         if (navigator.share) { try { await navigator.share({ title: 'Convite Dose Certa Piscinas', text, url: link }); } catch(e) {} }
