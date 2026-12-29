@@ -204,6 +204,7 @@ async function loadClients() {
         <button data-act="wa-caminho" data-id="${c.id}">🚗 Estou a caminho</button>
         <button data-act="wa-feita" data-id="${c.id}">✅ Manutenção feita</button>
         <button data-act="wa-outra" data-id="${c.id}">✏️ Outra mensagem</button>
+        ${customTemplates.map((t,i)=>`<button data-act="wa-custom-${i}" data-id="${c.id}">💬 ${esc(t.name)}</button>`).join('')}
       </div>
     </div>`).join('');
   box.querySelectorAll('button[data-act]').forEach((btn) => btn.addEventListener('click', () => clientAction(btn.dataset.act, btn.dataset.id)));
@@ -273,7 +274,7 @@ async function clientAction(act, id) {
   }
   if (act.startsWith('wa-')) {
     const kind = act.slice(3);
-    const tpl = templates[kind] || DEFAULT_TEMPLATES[kind];
+    const tpl = kind.startsWith('custom-') ? (customTemplates[Number(kind.slice(7))]||{}).text || '' : templates[kind] || DEFAULT_TEMPLATES[kind];
     const msg = tpl.replaceAll('{cliente}', c.name)
       .replaceAll('{dia}', c.day || 'combinado')
       .replaceAll('{horario}', c.time || 'horário combinado')
@@ -456,10 +457,12 @@ const DEFAULT_TEMPLATES = {
   outra: 'Olá {cliente}! Tudo bem?',
 };
 let templates = { ...DEFAULT_TEMPLATES };
+let customTemplates = [];
 async function loadTemplates() {
   if (!user) return;
   const snap = await getDoc(doc(db, 'users', user.uid, 'profile', 'messages'));
-  if (snap.exists()) templates = { ...DEFAULT_TEMPLATES, ...snap.data() };
+  if (snap.exists()) { const d = snap.data(); customTemplates = d.custom || []; delete d.custom; templates = { ...DEFAULT_TEMPLATES, ...d }; }
+  renderCustomTemplates();
   $('tpl-caminho').value = templates.caminho;
   $('tpl-lembrete').value = templates.lembrete;
   $('tpl-feita').value = templates.feita;
@@ -468,7 +471,7 @@ async function loadTemplates() {
 $('save-templates-btn').addEventListener('click', async () => {
   if (!user) return;
   templates = { caminho: $('tpl-caminho').value, lembrete: $('tpl-lembrete').value, feita: $('tpl-feita').value, outra: $('tpl-outra').value };
-  await setDoc(doc(db, 'users', user.uid, 'profile', 'messages'), templates, { merge: true });
+  await setDoc(doc(db, 'users', user.uid, 'profile', 'messages'), { ...templates, custom: customTemplates }, { merge: true });
   $('templates-status').textContent = '✅ Mensagens salvas na sua conta!';
 });
 
@@ -608,3 +611,20 @@ $('invite-code-btn').addEventListener('click', () => {
 
 $('client-search').addEventListener('input', loadClients);
 $('client-filter').addEventListener('change', loadClients);
+
+function renderCustomTemplates() {
+  $('custom-templates').innerHTML = customTemplates.map((t,i)=>`
+    <label>💬 ${esc(t.name)}<textarea rows="2" data-custom-idx="${i}">${esc(t.text)}</textarea></label>
+    <button class="ghost" data-del-custom="${i}">🗑️ Apagar “${esc(t.name)}”</button>`).join('');
+  $('custom-templates').querySelectorAll('[data-custom-idx]').forEach((ta)=>ta.addEventListener('input',()=>{ customTemplates[Number(ta.dataset.customIdx)].text = ta.value; }));
+  $('custom-templates').querySelectorAll('[data-del-custom]').forEach((b)=>b.addEventListener('click',()=>{ customTemplates.splice(Number(b.dataset.delCustom),1); renderCustomTemplates(); loadClients(); }));
+}
+$('add-template-btn').addEventListener('click', async () => {
+  const name = $('tpl-new-name').value.trim(), text = $('tpl-new-text').value.trim();
+  if (!name || !text) { alert('Dê um nome e escreva o texto da mensagem.'); return; }
+  customTemplates.push({ name, text });
+  $('tpl-new-name').value=''; $('tpl-new-text').value='';
+  renderCustomTemplates(); loadClients();
+  if (user) await setDoc(doc(db,'users',user.uid,'profile','messages'), { custom: customTemplates }, { merge:true });
+  $('templates-status').textContent = `✅ Mensagem “${name}” adicionada e salva!`;
+});
