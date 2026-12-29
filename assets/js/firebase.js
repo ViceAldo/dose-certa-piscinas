@@ -538,3 +538,9 @@ async function shareClient(c, days) {
     window.scrollTo(0,0);
   } catch(e) { console.warn(e); }
 })();
+
+$('menu-code-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  const code = prompt('Digite o código de convite (ex.: ABCD-EFGH-JK):');
+  if (code) location.search = `?ver=${encodeURIComponent(code.trim().toUpperCase())}`;
+});
