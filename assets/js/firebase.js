@@ -193,8 +193,8 @@ async function loadClients() {
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
       </div>
       <div class="wa-menu" id="wa-menu-${c.id}" hidden>
-        <button data-act="wa-caminho" data-id="${c.id}">🚗 Estou a caminho</button>
         <button data-act="wa-lembrete" data-id="${c.id}">⏰ Lembrete da visita</button>
+        <button data-act="wa-caminho" data-id="${c.id}">🚗 Estou a caminho</button>
         <button data-act="wa-feita" data-id="${c.id}">✅ Manutenção feita</button>
         <button data-act="wa-outra" data-id="${c.id}">✏️ Outra mensagem</button>
       </div>
