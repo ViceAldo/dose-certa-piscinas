@@ -96,7 +96,7 @@ async function loadHistory() {
 
 onAuthStateChanged(auth, async (u) => {
   user = u;
-  $('account-btn').textContent = u ? `👤 ${u.displayName || u.email} · Sair` : '👤 Entrar na sua conta';
+  $('account-btn').textContent = u ? `👤 ${(u.displayName || u.email).split(' ')[0]} · Sair` : '👤 Entrar na sua conta';
   $('login-btn').hidden = !!u;
   $('account-box').hidden = !u;
   if (u) {
