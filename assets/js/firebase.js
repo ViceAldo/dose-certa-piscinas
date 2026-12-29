@@ -99,7 +99,7 @@ async function loadHistory() {
   box.innerHTML = [...byMonth.entries()].map(([month, tests]) => `
     <h3 class="history-month">📅 ${month}</h3>
     ${tests.map((t) => `
-      <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora">
+      <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="export-check" data-export-id="${t.id}"> Selecionar p/ exportar</label>
         <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
@@ -108,7 +108,7 @@ async function loadHistory() {
   const all = [...byMonth.values()].flat();
   renderMetrics($('history-tools'), all, 'Minha piscina');
   box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
-    if (e.target.closest('.history-del')) return;
+    if (e.target.closest('.history-del') || e.target.closest('.export-check')) return;
     const t = all.find((x) => x.id === el.dataset.load);
     if (t) loadIntoCalculator(t);
   }));
@@ -236,7 +236,7 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -245,7 +245,7 @@ async function clientAction(act, id) {
       clientAction('hist', id);
     }));
     $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', (e) => {
-      if (e.target.closest('[data-del-visit]')) return;
+      if (e.target.closest('[data-del-visit]') || e.target.closest('.export-check')) return;
       const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
       if (v) loadIntoCalculator({ ...v, volume: c.volume });
     }));
@@ -532,11 +532,15 @@ function exportReport(title, tests) {
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? metricsHTML(tests) + '<button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button>' : '';
+  box.innerHTML = tests.length ? metricsHTML(tests) + '<p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button>' : '';
+  const selected = () => {
+    const ids = [...document.querySelectorAll('.export-check:checked')].map((c) => c.dataset.exportId);
+    return ids.length ? tests.filter((t) => ids.includes(t.id)) : tests;
+  };
   const btn = box.querySelector('#export-report-btn');
-  if (btn) btn.addEventListener('click', () => exportReport(title, tests));
+  if (btn) btn.addEventListener('click', () => exportReport(title, selected()));
   const csvBtn = box.querySelector('#export-csv-btn');
-  if (csvBtn) csvBtn.addEventListener('click', () => exportCSV(title, tests));
+  if (csvBtn) csvBtn.addEventListener('click', () => exportCSV(title, selected()));
 }
 // convite: cria copia publica somente-leitura em shares/{token}
 async function shareClient(c, days) {
