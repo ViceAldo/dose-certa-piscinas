@@ -189,6 +189,7 @@ async function loadClients() {
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
         <button data-act="share" data-id="${c.id}">🔗 Convidar para ver</button>
+        <select id="share-days-${c.id}" title="Validade do convite"><option value="0">Convite sem expirar</option><option value="7">Expira em 7 dias</option><option value="30">Expira em 30 dias</option><option value="90">Expira em 90 dias</option></select>
         <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
         ${c.phone ? `<button data-act="wa-menu" data-id="${c.id}">💬 WhatsApp ▾</button>` : ''}
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
@@ -275,13 +276,14 @@ async function clientAction(act, id) {
     window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   }
   if (act === 'share') {
+    const daysSel = document.getElementById(`share-days-${id}`);
     try {
-      const link = await shareClient(c);
+      const { code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
       const box = document.createElement('div');
       box.className = 'share-box';
-      box.innerHTML = `🔗 Link de convite (somente leitura) para <strong>${esc(c.name)}</strong>:<br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <span class="note">Quem tiver o link vê o histórico e as métricas, sem poder editar. Gere um novo link para atualizar os dados.</span>`;
+      box.innerHTML = `🔗 Convite somente leitura para <strong>${esc(c.name)}</strong><br>Código: <strong style="font-size:1.3em;letter-spacing:1px">${code}</strong><br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <button data-copy="${code}">📋 Copiar código</button><br><span class="note">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}.` : 'Sem prazo para expirar.'} Quem tiver o link ou o código vê o histórico e as métricas, sem poder editar. Gere um novo convite para atualizar os dados ou fechar o acesso antigo.</span>`;
       document.getElementById(`wa-menu-${id}`).parentElement.appendChild(box);
-      box.querySelector('[data-copy]').addEventListener('click', (e) => { navigator.clipboard.writeText(link); e.target.textContent = '✅ Copiado!'; });
+      box.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✅ Copiado!'; }));
     } catch (e) {
       alert('Não consegui criar o link. Provavelmente falta liberar a regra de compartilhamento no Firebase (o Vicente já sabe o passo).');
     }
@@ -505,12 +507,15 @@ function renderMetrics(box, tests, title) {
   if (btn) btn.addEventListener('click', () => exportReport(title, tests));
 }
 // convite: cria copia publica somente-leitura em shares/{token}
-async function shareClient(c) {
+async function shareClient(c, days) {
   const snap = await getDocs(query(collection(db,'users',user.uid,'clients',c.id,'visits'), orderBy('date','desc')));
   const visits = snap.docs.map(d=>{ const v=d.data(); delete v.createdAt; return v; });
-  const token = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
-  await setDoc(doc(db,'shares',token), { owner:user.uid, clientName:c.name, volume:c.volume||null, day:c.day||'', time:c.time||'', visits, updatedAt:serverTimestamp() });
-  return `${location.origin}${location.pathname}?ver=${token}`;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part = () => Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  const code = `${part()}-${part()}-${part().slice(0,2)}`;
+  const expiresAt = days ? new Date(Date.now()+days*86400000).toISOString() : null;
+  await setDoc(doc(db,'shares',code), { owner:user.uid, clientName:c.name, volume:c.volume||null, day:c.day||'', time:c.time||'', visits, expiresAt, updatedAt:serverTimestamp() });
+  return { code, link: `${location.origin}${location.pathname}?ver=${code}`, expiresAt };
 }
 // pagina publica do convite
 (async () => {
@@ -520,6 +525,10 @@ async function shareClient(c) {
     const snap = await getDoc(doc(db,'shares',token));
     if (!snap.exists()) return;
     const s = snap.data();
+    if (s.expiresAt && new Date(s.expiresAt) < new Date()) {
+      document.querySelector('main').innerHTML = '<section class="card"><h2>⏰ Convite expirado</h2><p class="note">Este link de acompanhamento venceu. Peça um convite novo para quem cuida da piscina.</p></section>';
+      return;
+    }
     const main = document.querySelector('main');
     main.innerHTML = `<section class="card"><h2>🏊 Piscina de ${esc(s.clientName)}</h2>
       <p class="note">${s.volume?`Volume ${Number(s.volume).toLocaleString('pt-BR')} L · `:''}${s.day?`Visita ${esc(s.day)}${s.time?' às '+esc(s.time):''} · `:''}acompanhamento somente leitura</p>
