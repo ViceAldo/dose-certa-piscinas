@@ -271,7 +271,9 @@ async function clientAction(act, id) {
     });
     $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
   }
-  if (act === 'hist') { closeClientPanels('hist');
+  if (act === 'hist') {
+    if ($('client-detail').innerHTML.trim()) { $('client-detail').innerHTML = ''; return; }
+    closeClientPanels('hist');
     const q = query(collection(db, 'users', user.uid, 'clients', id, 'visits'), orderBy('date', 'desc'));
     const snap = await getDocs(q);
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -300,7 +302,9 @@ async function clientAction(act, id) {
     }));
     $('client-detail').scrollIntoView({ behavior: 'smooth' });
   }
-  if (act === 'edit') { closeClientPanels('form');
+  if (act === 'edit') {
+    if (!$('client-form').hidden && editingClientId === id) { closeClientPanels(); editingClientId = null; return; }
+    closeClientPanels('form');
     editingClientId = id;
     $('client-name').value = c.name || ''; $('client-type').value = c.type || 'pessoa'; $('client-phone').value = c.phone || '';
     $('client-address').value = c.address || ''; $('client-volume').value = c.volume || '';
