@@ -63,7 +63,7 @@ async function saveTest() {
     hardness: $('hardness').value === '' ? null : num('hardness'),
     chlorineType: num('chlorineType'),
     recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
-    note: $('save-note').value.trim(), price: num('save-price') || null,
+    used: $('save-used').value.trim(), note: $('save-note').value.trim(), price: num('save-price') || null,
   };
   const target = $('save-target').value;
   if (target) {
@@ -240,7 +240,7 @@ async function clientAction(act, id) {
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
       recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
-      note: $('save-note').value.trim(), price: num('save-price') || null,
+      used: $('save-used').value.trim(), note: $('save-note').value.trim(), price: num('save-price') || null,
     });
     $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
   }
@@ -382,7 +382,7 @@ function loadIntoCalculator(t) {
   $('ph').value = t.ph ?? ''; $('alkalinity').value = t.alkalinity ?? ''; $('chlorine').value = t.chlorine ?? '';
   $('cya').value = t.cya ?? ''; $('hardness').value = t.hardness ?? '';
   if (t.chlorineType) $('chlorineType').value = String(t.chlorineType);
-  $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
+  $('save-used').value = t.used || ''; $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
   closePoolScreen();
   $('clientes').hidden = true; document.body.style.overflow = '';
   $('volume').dispatchEvent(new Event('input'));
