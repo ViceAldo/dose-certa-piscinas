@@ -609,6 +609,8 @@ async function shareClient(c, days) {
   const part = () => Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
   const code = `${part()}-${part()}-${part().slice(0,2)}`;
   const expiresAt = days ? new Date(Date.now()+days*86400000).toISOString() : null;
+  if (c.shareCode && c.shareCode !== code) { try { await deleteDoc(doc(db,'shares',c.shareCode)); } catch(e) {} }
+  c.shareCode = code;
   await setDoc(doc(db,'users',user.uid,'clients',c.id), { shareCode: code }, { merge:true });
   await setDoc(doc(db,'shares',code), { owner:user.uid, clientName:c.name, volume:c.volume||null, day:c.day||'', time:c.time||'', visits, expiresAt, updatedAt:serverTimestamp() });
   return { code, link: `${location.origin}${location.pathname}?ver=${code}`, expiresAt };
