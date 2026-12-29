@@ -151,7 +151,7 @@ $('menu-account-btn').addEventListener('click', async () => {
   catch (e) { setStatus('O login não foi concluído. Toque de novo para tentar.'); }
 });
 
-const toggleMenu = (open) => { $('side-menu').hidden = !open; $('menu-overlay').hidden = !open; };
+const toggleMenu = (open) => { $('side-menu').hidden = !open; $('menu-overlay').hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; };
 $('menu-btn').addEventListener('click', () => toggleMenu(true));
 $('menu-close').addEventListener('click', () => toggleMenu(false));
 $('menu-overlay').addEventListener('click', () => toggleMenu(false));
