@@ -111,7 +111,7 @@ async function loadHistory() {
         <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
-        <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
+        <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="ghost" data-export-one="${t.id}">📄 Exportar</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
       </div>`).join('')}`).join('');
   const all = [...byMonth.values()].flat();
   renderMetrics($('history-tools'), all, 'Minha piscina');
@@ -126,6 +126,11 @@ async function loadHistory() {
     editingRecord = { path: ['users', user.uid, 'pools', 'principal', 'tests'], id: t.id };
     loadIntoCalculator(t);
     setSaveStatus('✏️ Editando registro: corrija os números, veja a receita e toque em Salvar para atualizar o mesmo registro.');
+  }));
+  box.querySelectorAll('[data-export-one]').forEach((btn) => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = all.find((x) => x.id === btn.dataset.exportOne);
+    if (t) exportReport('Minha piscina', [t]);
   }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
     if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
@@ -279,7 +284,7 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="ghost" data-export-one-visit="${d.id}">📄 Exportar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-edit-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -288,6 +293,11 @@ async function clientAction(act, id) {
       editingRecord = { path: ['users', user.uid, 'clients', id, 'visits'], id: v.id };
       loadIntoCalculator(v);
       setSaveStatus('✏️ Editando visita: corrija os números, veja a receita e toque em Salvar para atualizar o mesmo registro.');
+    }));
+    $('client-detail').querySelectorAll('[data-export-one-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const v = visits.find((x) => x.id === btn.dataset.exportOneVisit);
+      if (v) exportReport(c.name, [v]);
     }));
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -619,7 +629,7 @@ function exportReport(title, tests) {
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><button class="primary" data-toggle-export>📄 Relatório ▾</button><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
+  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><button class="primary" data-toggle-export>📄 Relatório ▾</button><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
   const toggle = (bodySel, btn) => {
     const body = box.querySelector(bodySel);
     const open = body.hidden;
