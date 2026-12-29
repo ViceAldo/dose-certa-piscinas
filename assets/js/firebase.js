@@ -105,6 +105,7 @@ async function loadHistory() {
         <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
       </div>`).join('')}`).join('');
   const all = [...byMonth.values()].flat();
+  renderMetrics($('history-tools'), all, 'Minha piscina');
   box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
     if (e.target.closest('.history-del')) return;
     const t = all.find((x) => x.id === el.dataset.load);
@@ -186,6 +187,7 @@ async function loadClients() {
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
+        <button data-act="share" data-id="${c.id}">🔗 Convidar para ver</button>
         <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
         ${c.phone ? `<button data-act="wa-menu" data-id="${c.id}">💬 WhatsApp ▾</button>` : ''}
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
@@ -261,6 +263,18 @@ async function clientAction(act, id) {
       .replaceAll('{horario}', c.time || 'horário combinado')
       .replaceAll('{receita}', $('result').innerText.replace('📋 Copiar receita', '').trim());
     window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+  if (act === 'share') {
+    try {
+      const link = await shareClient(c);
+      const box = document.createElement('div');
+      box.className = 'share-box';
+      box.innerHTML = `🔗 Link de convite (somente leitura) para <strong>${esc(c.name)}</strong>:<br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <span class="note">Quem tiver o link vê o histórico e as métricas, sem poder editar. Gere um novo link para atualizar os dados.</span>`;
+      btn.closest('.history-item').appendChild(box);
+      box.querySelector('[data-copy]').addEventListener('click', (e) => { navigator.clipboard.writeText(link); e.target.textContent = '✅ Copiado!'; });
+    } catch (e) {
+      alert('Não consegui criar o link. Provavelmente falta liberar a regra de compartilhamento no Firebase (o Vicente já sabe o passo).');
+    }
   }
   if (act === 'del') {
     await deleteDoc(doc(db, 'users', user.uid, 'clients', id));
@@ -439,3 +453,69 @@ $('drain-target').addEventListener('change', () => {
   calcDrain();
 });
 calcDrain();
+
+// ===== Metricas, exportacao e convite =====
+function metricsHTML(tests) {
+  const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if (!rows.length) return '';
+  const avg = (k) => { const v = rows.map(t=>Number(t[k])).filter(Number.isFinite); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length) : null; };
+  const fmt = (v,d=1) => v===null?'—':v.toFixed(d).replace('.',',');
+  const pts = (k,min,max) => rows.map((t,i)=>{ const v=Number(t[k]); if(!Number.isFinite(v)) return null;
+    const x = rows.length===1?150:20+i*(260/(rows.length-1)); const y = 90-((v-min)/(max-min))*75; return `${x.toFixed(0)},${Math.max(8,Math.min(92,y)).toFixed(0)}`;}).filter(Boolean).join(' ');
+  return `<div class="metrics">
+    <h3>📊 Métricas (${rows.length} registro${rows.length>1?'s':''})</h3>
+    <div class="table-wrap"><table><thead><tr><th>Média</th><th>pH</th><th>Alcalinidade</th><th>Cloro</th><th>Cianúrico</th><th>Dureza</th></tr></thead>
+    <tbody><tr><td>Valor</td><td>${fmt(avg('ph'),2)}</td><td>${fmt(avg('alkalinity'),0)} ppm</td><td>${fmt(avg('chlorine'),2)} ppm</td><td>${fmt(avg('cya'),0)} ppm</td><td>${fmt(avg('hardness'),0)} ppm</td></tr></tbody></table></div>
+    <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico de pH e cloro ao longo do tempo">
+      <polyline points="${pts('ph',6.5,8.5)}" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+      <polyline points="${pts('chlorine',0,5)}" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+    </svg>
+    <p class="note">🔵 pH ao longo do tempo · 🟢 Cloro livre ao longo do tempo</p>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Água</th><th>pH</th><th>Alcal.</th><th>Cloro</th><th>Cianúr.</th><th>Dureza</th><th>Valor</th></tr></thead><tbody>
+    ${rows.map(t=>`<tr><td>${String(t.date).split('-').reverse().join('/')}</td><td>${APPEARANCE[t.appearance]||t.appearance||''}</td><td>${String(t.ph??'').replace('.',',')}</td><td>${t.alkalinity??''}</td><td>${String(t.chlorine??'').replace('.',',')}</td><td>${t.cya??'—'}</td><td>${t.hardness??'—'}</td><td>${t.price?'R$ '+Number(t.price).toFixed(2).replace('.',','):'—'}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+function exportReport(title, tests) {
+  const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const lines = [`RELATÓRIO DE TRATAMENTO DE PISCINA — ${title}`, `Gerado em ${new Date().toLocaleString('pt-BR')} · Dose Certa Piscinas`, ''];
+  rows.forEach(t=>{ lines.push(`${String(t.date).split('-').reverse().join('/')} · ${APPEARANCE[t.appearance]||''} · pH ${t.ph} · Alcalinidade ${t.alkalinity} ppm · Cloro ${t.chlorine} ppm${t.cya!=null?` · Cianúrico ${t.cya} ppm`:''}${t.hardness!=null?` · Dureza ${t.hardness} ppm`:''}${t.price?` · R$ ${Number(t.price).toFixed(2).replace('.',',')}`:''}`);
+    if (t.note) lines.push(`  Obs.: ${t.note}`);
+    if (t.recipe) lines.push('  Receita aplicada:', ...String(t.recipe).split('\n').map(l=>'  '+l));
+    lines.push(''); });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `relatorio-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.txt`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function renderMetrics(box, tests, title) {
+  if (!box) return;
+  box.innerHTML = tests.length ? metricsHTML(tests) + '<button class="primary" id="export-report-btn">📄 Exportar relatório</button>' : '';
+  const btn = box.querySelector('#export-report-btn');
+  if (btn) btn.addEventListener('click', () => exportReport(title, tests));
+}
+// convite: cria copia publica somente-leitura em shares/{token}
+async function shareClient(c) {
+  const snap = await getDocs(query(collection(db,'users',user.uid,'clients',c.id,'visits'), orderBy('date','desc')));
+  const visits = snap.docs.map(d=>{ const v=d.data(); delete v.createdAt; return v; });
+  const token = Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+  await setDoc(doc(db,'shares',token), { owner:user.uid, clientName:c.name, volume:c.volume||null, day:c.day||'', time:c.time||'', visits, updatedAt:serverTimestamp() });
+  return `${location.origin}${location.pathname}?ver=${token}`;
+}
+// pagina publica do convite
+(async () => {
+  const token = new URLSearchParams(location.search).get('ver');
+  if (!token) return;
+  try {
+    const snap = await getDoc(doc(db,'shares',token));
+    if (!snap.exists()) return;
+    const s = snap.data();
+    const main = document.querySelector('main');
+    main.innerHTML = `<section class="card"><h2>🏊 Piscina de ${esc(s.clientName)}</h2>
+      <p class="note">${s.volume?`Volume ${Number(s.volume).toLocaleString('pt-BR')} L · `:''}${s.day?`Visita ${esc(s.day)}${s.time?' às '+esc(s.time):''} · `:''}acompanhamento somente leitura</p>
+      ${metricsHTML(s.visits||[])}
+      ${(s.visits||[]).map(t=>`<div class="history-item"><strong>${String(t.date).split('-').reverse().join('/')}</strong> · ${APPEARANCE[t.appearance]||''}<div class="history-nums">pH ${t.ph} · Alcalinidade ${t.alkalinity} ppm · Cloro ${t.chlorine} ppm</div>${t.note?`<div class="history-nums">📝 ${esc(t.note)}</div>`:''}</div>`).join('')}
+      <p class="note">Relatório gerado pelo Dose Certa Piscinas.</p></section>`;
+    window.scrollTo(0,0);
+  } catch(e) { console.warn(e); }
+})();
