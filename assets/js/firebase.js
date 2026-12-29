@@ -619,19 +619,19 @@ function exportReport(title, tests) {
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button> <button class="primary" data-toggle-export>📄 Relatório / exportar ▾</button><div data-metrics-body hidden>' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><div data-export-body hidden><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
+  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button> <button class="primary" data-toggle-export>📄 Relatório / exportar ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
   const toggle = (bodySel, btn) => {
     const body = box.querySelector(bodySel);
     const open = body.hidden;
-    box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((b) => { b.hidden = true; });
-    body.hidden = !open;
+    box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((b) => { b.hidden = true; b.style.display = 'none'; });
+    body.hidden = !open; body.style.display = open ? '' : 'none';
   };
   const mBtn = box.querySelector('[data-toggle-metrics]');
   if (mBtn) mBtn.addEventListener('click', () => toggle('[data-metrics-body]', mBtn));
   const eBtn = box.querySelector('[data-toggle-export]');
   if (eBtn) eBtn.addEventListener('click', () => toggle('[data-export-body]', eBtn));
   box.querySelectorAll('[data-recolher]').forEach((b) => b.addEventListener('click', () => {
-    box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((x) => { x.hidden = true; });
+    box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((x) => { x.hidden = true; x.style.display = 'none'; });
   }));
   const selected = () => {
     const ids = [...document.querySelectorAll('.export-check:checked')].map((c) => c.dataset.exportId);
