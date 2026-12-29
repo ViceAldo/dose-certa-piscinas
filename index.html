@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=9" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=10" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -14,9 +14,9 @@
       <h1>🏊 Dose Certa Piscinas</h1>
       <p class="subtitle">Digite o volume e o resultado do teste. O site devolve a receita na <strong>ordem certa</strong>, com a dose de cada produto e o tempo de espera.</p>
       <div class="how">
-        <div><span>🧪</span><strong>1. Faça o teste</strong><small>pH, alcalinidade e cloro</small></div>
-        <div><span>⌨️</span><strong>2. Digite aqui</strong><small>volume + números do teste</small></div>
-        <div><span>🧾</span><strong>3. Siga a receita</strong><small>na ordem, um produto por vez</small></div>
+        <a href="#teste"><span>🧪</span><strong>1. Faça o teste ↓</strong><small>pH, alcalinidade e cloro</small></a>
+        <a href="#campos"><span>⌨️</span><strong>2. Digite aqui ↓</strong><small>volume + números do teste</small></a>
+        <a href="#result"><span>🧾</span><strong>3. Siga a receita ↓</strong><small>na ordem, um produto por vez</small></a>
       </div>
       <nav class="tabs">
         <a href="#calculadora">Calculadora</a>
@@ -34,7 +34,7 @@
     <section id="calculadora" class="card">
       <h2>1. Sua piscina e o teste da água</h2>
       <p class="note">Os números que já estão nos campos são <strong>só um exemplo</strong>. Troque pelos da sua piscina e do seu teste — a receita atualiza sozinha.</p>
-      <div class="test-types" aria-label="Tipos de teste">
+      <div class="test-types" id="teste" aria-label="Tipos de teste">
         <p class="field-label">Como é o seu teste? Reconheça pelo desenho:</p>
         <div class="test-grid">
           <div class="test-card"><span class="test-illu dropper"><i></i></span><strong>De gota</strong><small>frasquinhos que pingam no tubo. O mais preciso.</small></div>
@@ -43,7 +43,7 @@
         </div>
         <p class="note">Qualquer um serve: é só copiar os números dele nos campos abaixo. Se o seu não mede cianúrico nem dureza, deixe esses campos vazios.</p>
       </div>
-      <div class="grid">
+      <div class="grid" id="campos">
         <label>Volume da piscina (litros)
           <input id="volume" type="number" min="0" step="100" value="30000" inputmode="numeric" />
         </label>
