@@ -151,3 +151,5 @@ section[id], #campos, #result { scroll-margin-top: 14px; }
 .pro-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:#fff7ed;border:1.5px dashed #fdba74;font-weight:600;cursor:pointer}
 .pro-toggle small{color:var(--muted);font-weight:400}
 .pro-toggle input{width:24px;height:24px;accent-color:#ea580c;flex:none}
+
+.menu-links a[hidden]{display:none!important}
