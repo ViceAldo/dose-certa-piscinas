@@ -503,9 +503,11 @@ function exportReport(title, tests) {
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? metricsHTML(tests) + '<button class="primary" id="export-report-btn">📄 Exportar relatório</button>' : '';
+  box.innerHTML = tests.length ? metricsHTML(tests) + '<button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button>' : '';
   const btn = box.querySelector('#export-report-btn');
   if (btn) btn.addEventListener('click', () => exportReport(title, tests));
+  const csvBtn = box.querySelector('#export-csv-btn');
+  if (csvBtn) csvBtn.addEventListener('click', () => exportCSV(title, tests));
 }
 // convite: cria copia publica somente-leitura em shares/{token}
 async function shareClient(c, days) {
@@ -551,4 +553,18 @@ async function refreshShare(c) {
   const snap = await getDocs(query(collection(db,'users',user.uid,'clients',c.id,'visits'), orderBy('date','desc')));
   const visits = snap.docs.map(d=>{ const v=d.data(); delete v.createdAt; return v; });
   await setDoc(doc(db,'shares',c.shareCode), { visits, updatedAt:serverTimestamp() }, { merge:true });
+}
+
+function exportCSV(title, tests) {
+  const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const head = 'Data;Hora;Agua;pH;Alcalinidade (ppm);Cloro livre (ppm);Cianurico (ppm);Dureza (ppm);Valor (R$);Observacao';
+  const lines = rows.map(t=>[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
+    String(t.ph??'').replace('.',','), t.alkalinity??'', String(t.chlorine??'').replace('.',','),
+    t.cya??'', t.hardness??'', t.price?Number(t.price).toFixed(2).replace('.',','):'',
+    String(t.note||'').replace(/;/g,',')].join(';'));
+  const blob = new Blob(['\ufeff'+[head,...lines].join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `planilha-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
 }
