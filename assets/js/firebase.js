@@ -406,6 +406,7 @@ async function clientAction(act, id) {
     }
   }
   if (act === 'del') {
+    if (!(await confirmBox('🗑️ Excluir cliente?', `O cliente ${c.name} sai da sua lista para sempre. Não tem volta.`))) return;
     await deleteDoc(doc(db, 'users', user.uid, 'clients', id));
     $('client-detail').innerHTML = '';
     loadClients();
