@@ -51,12 +51,12 @@ function calculate(scroll = false) {
   const out = $('result');
   if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
 
-  if (ph && (ph < 6 || ph > 8.6)) alerts.push('<div class="alert warn"><strong>Confira o teste de pH:</strong> esse valor é bem incomum. Refaça o teste antes de aplicar produto.</div>');
   const green = appearance.startsWith('green');
   const darkGreen = appearance === 'green-dark';
   const cloudy = appearance === 'cloudy';
   const steps = [];
   const alerts = [];
+  if (ph && (ph < 6 || ph > 8.6)) alerts.push('<div class="alert warn"><strong>Confira o teste de pH:</strong> esse valor é bem incomum. Refaça o teste antes de aplicar produto.</div>');
 
   if (cya !== null && cya > 70) {
     alerts.push(`<div class="alert danger"><strong>Cianúrico alto (${cya} ppm):</strong> o cloro fica preso no cianúrico e perde a força de matar alga e bactéria, mesmo aparecendo no teste. Drene cerca de <strong>${Math.round(cyaDilutionPercent(cya, 40))}%</strong> da água e reponha com água nova para voltar a ~40 ppm. Depois prefira cloro sem cianúrico. <a href="#drenar">Veja como drenar com segurança ↓</a></div>`);
@@ -96,8 +96,8 @@ function calculate(scroll = false) {
   const chlorineStep = (target, label) => fc >= target
     ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) já está no alvo (número ideal) de ~${target} ppm ou acima. Não jogue mais cloro; reteste amanhã.`, '')
     : step(label,
-    formatAmount(chlorineProductGrams(volume, fc, target, conc)),
-    `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
+    conc <= 12 ? formatAmount(chlorineProductGrams(volume, fc, target, conc), 'mL') : formatAmount(chlorineProductGrams(volume, fc, target, conc)),
+    conc <= 12 ? `Cloro líquido (hipoclorito de sódio ~${conc}%) para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Meça em mL, dilua em balde com água da piscina e aplique ao entardecer, com a bomba ligada. Se o seu líquido for 10% ou 12%, a dose muda um pouco — vale o rótulo.` : `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
     target >= 10 ? 'Sem banhistas; retestar no dia seguinte e só usar com cloro < 5 ppm' : 'Circular 1–2h; retestar antes do banho');
 
   if (green) {
@@ -154,7 +154,7 @@ function calculate(scroll = false) {
     try { await navigator.clipboard.writeText(text); $('copyRecipe').textContent = '✅ Copiado!'; }
     catch { $('copyRecipe').textContent = 'Selecione e copie o texto acima'; }
   });
-  if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) { out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
 $('calculate').addEventListener('click', () => calculate(true));
