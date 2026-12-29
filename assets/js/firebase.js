@@ -36,6 +36,10 @@ async function loadPoolProfile() {
   const p = snap.data();
   if (p.volume) $('volume').value = p.volume;
   if (p.chlorineType) $('chlorineType').value = String(p.chlorineType);
+  $('pool-name').value = p.name || '';
+  $('pool-volume').value = p.volume || '';
+  if (p.chlorineType) $('pool-chlorine').value = String(p.chlorineType);
+  renderPoolData(p);
   $('volume').dispatchEvent(new Event('input'));
 }
 
@@ -117,7 +121,7 @@ onAuthStateChanged(auth, async (u) => {
   $('account-box').hidden = !u;
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
-    $('pool-data').innerHTML = `<strong>🏊 Minha piscina</strong><div class="history-nums">${num('volume') ? Number(num('volume')).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${num('chlorineType')}%</div>`;
+    renderPoolData({ volume: num('volume'), chlorineType: num('chlorineType') });
     try { await loadPoolProfile(); await loadHistory(); await loadProMode(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
@@ -253,4 +257,18 @@ $('pro-mode').addEventListener('change', async () => {
   const on = $('pro-mode').checked;
   $('open-clients').hidden = !on;
   if (user) await setDoc(doc(db, 'users', user.uid, 'profile', 'main'), { professional: on }, { merge: true });
+});
+
+function renderPoolData(p) {
+  $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${p.volume ? Number(p.volume).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
+}
+$('save-pool-btn').addEventListener('click', async () => {
+  if (!user) return;
+  const data = { name: $('pool-name').value.trim(), volume: num('pool-volume') || null, chlorineType: num('pool-chlorine'), updatedAt: serverTimestamp() };
+  await setDoc(doc(db, 'users', user.uid, 'pools', 'principal'), data, { merge: true });
+  if (data.volume) $('volume').value = data.volume;
+  $('chlorineType').value = String(data.chlorineType);
+  $('volume').dispatchEvent(new Event('input'));
+  renderPoolData(data);
+  $('pool-status').textContent = '✅ Piscina salva! A calculadora já está com esses dados.';
 });

@@ -157,6 +157,23 @@
       <div id="account-box" hidden>
         <p id="account-status" class="note"></p>
         <div id="pool-data" class="client-item"></div>
+        <div class="client-item">
+          <strong>✏️ Cadastrar / editar minha piscina</strong>
+          <div class="grid" style="margin-top:10px">
+            <label>Nome da piscina<input id="pool-name" type="text" placeholder="Ex.: Piscina de casa"></label>
+            <label>Volume (litros)<input id="pool-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+            <label>Tipo de cloro
+              <select id="pool-chlorine">
+                <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
+                <option value="70">Hipoclorito de cálcio 70% (sem cianúrico)</option>
+                <option value="56">Dicloro 56% (estabilizado)</option>
+                <option value="60">Dicloro 60% (estabilizado)</option>
+              </select>
+            </label>
+          </div>
+          <button id="save-pool-btn" class="primary">Salvar dados da piscina</button>
+          <p id="pool-status" class="note"></p>
+        </div>
         <div id="history"></div>
       </div>
     </section>
@@ -318,6 +335,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=9"></script>
+  <script type="module" src="assets/js/firebase.js?v=10"></script>
 </body>
 </html>
