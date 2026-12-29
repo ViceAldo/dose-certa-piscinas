@@ -725,6 +725,7 @@ async function renderEarnings() {
 document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
   const tab = a.dataset.ctab;
+  document.querySelectorAll('#clients-tabs a').forEach((x) => x.classList.toggle('active', x === a));
   $('earnings').hidden = tab !== 'ganhos';
   $('templates-box').hidden = tab !== 'mensagens';
   if (tab === 'mensagens') $('templates-box').open = true;
