@@ -321,6 +321,19 @@
     <section id="drenar" class="card">
       <h2>5. Drenar água: quando precisa e como fazer</h2>
       <p class="note">Tem coisa que <strong>nenhum produto tira</strong> da água: cianúrico alto, dureza cálcica alta e excesso de sais só saem <strong>diluindo</strong> — tirando parte da água e completando com água nova. É como suco forte demais: não adianta mexer, tem que botar mais água.</p>
+      <div class="save-bar" id="drain-calc">
+        <h3>🧮 Calcular quanto drenar da sua piscina</h3>
+        <p class="note">Escolha de quem é a piscina (o volume vem do cadastro), digite o número que deu no teste e o site diz quantos litros tirar.</p>
+        <div class="grid">
+          <label>Piscina de quem?
+            <select id="drain-target"><option value="">🏊 Minha piscina / volume da calculadora</option></select>
+          </label>
+          <label>Volume (litros)<input id="drain-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+          <label>Cianúrico hoje (ppm)<input id="drain-cya" type="number" min="0" placeholder="Ex.: 100"></label>
+          <label>Dureza cálcica hoje (ppm)<input id="drain-hardness" type="number" min="0" placeholder="Ex.: 600"></label>
+        </div>
+        <div id="drain-result" class="note"></div>
+      </div>
       <h3>Quanto trocar? A conta é uma só</h3>
       <p class="note"><strong>Trocar = (1 − alvo ÷ atual) × 100%</strong> (alvo = número que você quer, atual = número de hoje) da água. Exemplos querendo deixar o cianúrico em 40 ppm:</p>
       <div class="table-wrap"><table>
@@ -396,6 +409,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=10"></script>
-  <script type="module" src="assets/js/firebase.js?v=22"></script>
+  <script type="module" src="assets/js/firebase.js?v=23"></script>
 </body>
 </html>

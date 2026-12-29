@@ -176,6 +176,8 @@ async function loadClients() {
   clients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
   $('save-target').innerHTML = '<option value="">🏊 Meu histórico (minha piscina)</option>' +
     clients.map((c) => `<option value="${c.id}">👥 Cliente: ${esc(c.name)}</option>`).join('');
+  $('drain-target').innerHTML = '<option value="">🏊 Minha piscina / volume da calculadora</option>' +
+    clients.map((c) => `<option value="${c.id}">👥 Cliente: ${esc(c.name)}</option>`).join('');
   if (!clients.length) { box.innerHTML = '<p class="note">Nenhum cliente ainda. Cadastre o primeiro acima.</p>'; return; }
   box.innerHTML = clients.map((c) => `
     <div class="client-item">
@@ -401,3 +403,27 @@ $('save-templates-btn').addEventListener('click', async () => {
   await setDoc(doc(db, 'users', user.uid, 'profile', 'messages'), templates, { merge: true });
   $('templates-status').textContent = '✅ Mensagens salvas na sua conta!';
 });
+
+function calcDrain() {
+  const vol = num('drain-volume') || num('volume');
+  const cya = num('drain-cya'), hard = num('drain-hardness');
+  const parts = [];
+  const line = (label, current, target) => {
+    if (!current) return;
+    if (current <= target) { parts.push(`✅ <strong>${label} ${current} ppm</strong> já está no alvo (${target} ppm ou menos) — não precisa drenar por isso.`); return; }
+    const pct = (1 - target / current) * 100;
+    const liters = vol ? Math.round(vol * pct / 100) : 0;
+    parts.push(`💧 <strong>${label} ${current} → ${target} ppm:</strong> troque <strong>${pct.toFixed(0)}%</strong> da água${liters ? ` = cerca de <strong>${liters.toLocaleString('pt-BR')} litros</strong>` : ''}. Marque o nível com fita antes, drene até baixar essa parte, complete com água nova e reteste.`);
+  };
+  line('Cianúrico', cya, 40);
+  line('Dureza cálcica', hard, 300);
+  if (cya > 40 && hard > 300) parts.push('📌 Os dois estão altos: vale a <strong>maior</strong> das duas trocas — ela resolve os dois de uma vez.');
+  $('drain-result').innerHTML = parts.length ? parts.map((p) => `<p>${p}</p>`).join('') : '<p>Digite o cianúrico ou a dureza de hoje para ver quanto trocar.</p>';
+}
+['drain-volume','drain-cya','drain-hardness'].forEach((id) => $(id).addEventListener('input', calcDrain));
+$('drain-target').addEventListener('change', () => {
+  const c = clients.find((x) => x.id === $('drain-target').value);
+  $('drain-volume').value = c && c.volume ? c.volume : (num('volume') || '');
+  calcDrain();
+});
+calcDrain();
