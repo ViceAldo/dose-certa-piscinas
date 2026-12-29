@@ -214,12 +214,35 @@
           <label>WhatsApp (com DDD)<input id="client-phone" type="tel" placeholder="Ex.: 16999998888"></label>
           <label>Endereço<input id="client-address" type="text" placeholder="Rua, número, bairro"></label>
           <label>Volume da piscina (litros)<input id="client-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+          <label>Tipo de cloro do cliente
+            <select id="client-chlorine">
+              <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
+              <option value="70">Hipoclorito de cálcio 70% (sem cianúrico)</option>
+              <option value="56">Dicloro 56% (estabilizado)</option>
+              <option value="60">Dicloro 60% (estabilizado)</option>
+              <option value="45">Hipoclorito de cálcio 45% (sem cianúrico)</option>
+              <option value="90">Tricloro 90% pastilha (estabilizado)</option>
+            </select>
+          </label>
           <label>Mensalidade R$ (opcional)<input id="client-price" type="number" min="0" step="0.01" placeholder="Ex.: 250"></label>
           <label>Observação do cliente (opcional)<input id="client-note" type="text" placeholder="Ex.: cachorro no quintal, portão azul"></label>
           <label>Dia da visita
             <select id="client-day"><option value="">Sem dia fixo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select>
           </label>
         </div>
+        <p class="note"><strong>Não sabe o volume da piscina do cliente?</strong> Toque no formato e digite as medidas:</p>
+        <div class="shape-picker">
+          <button type="button" class="client-shape-btn shape-btn" data-shape="rect"><span class="shape-icon shape-rect"></span>Retangular</button>
+          <button type="button" class="client-shape-btn shape-btn" data-shape="square"><span class="shape-icon shape-square"></span>Quadrada</button>
+          <button type="button" class="client-shape-btn shape-btn" data-shape="round"><span class="shape-icon shape-round"></span>Redonda</button>
+          <button type="button" class="client-shape-btn shape-btn" data-shape="oval"><span class="shape-icon shape-oval"></span>Oval</button>
+        </div>
+        <div class="grid" id="client-dims" hidden>
+          <label><span id="client-dimA-label">Comprimento (m)</span><input id="client-dimA" type="number" min="0" step="0.1" placeholder="Ex.: 8"></label>
+          <label id="client-dimB-field"><span id="client-dimB-label">Largura (m)</span><input id="client-dimB" type="number" min="0" step="0.1" placeholder="Ex.: 4"></label>
+          <label>Profundidade média (m)<input id="client-dimC" type="number" min="0" step="0.1" placeholder="Ex.: 1,4"></label>
+        </div>
+        <p id="client-volume-calc" class="note"></p>
         <button id="add-client-btn" class="primary">Salvar cliente</button>
         </div>
         <div id="clients-list"></div>
@@ -273,9 +296,9 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Tipo de cloro</th><th>Gera cianúrico?</th><th>Vantagens</th><th>Desvantagens</th></tr></thead>
         <tbody>
-          <tr><td><strong>Hipoclorito de cálcio 65–70%</strong> ⭐</td><td>Não</td><td>Mais forte por grama; como não joga cianúrico na água, o cloro não vai perdendo a força mês após mês; ótimo pra choque; ainda ajuda a dureza cálcica</td><td>Sobe um pouco o pH e a dureza; precisa dissolver bem no balde; guardar longe de umidade e de outros produtos</td></tr>
+          <tr><td><strong>Hipoclorito de cálcio 65–70%</strong> ⭐<br><small>existe também o 45%, mais fraco — dose maior pra mesmo efeito</small></td><td>Não</td><td>Mais forte por grama; como não joga cianúrico na água, o cloro não vai perdendo a força mês após mês; ótimo pra choque; ainda ajuda a dureza cálcica</td><td>Sobe um pouco o pH e a dureza; precisa dissolver bem no balde; guardar longe de umidade e de outros produtos</td></tr>
           <tr><td>Dicloro 56–60% estabilizado (já vem com cianúrico)</td><td>Sim, a cada dose</td><td>Dissolve fácil; pH quase neutro; prático no dia a dia</td><td>Cianúrico acumula: em meses passa de 70 ppm e o cloro perde a força; exige trocar parte da água</td></tr>
-          <tr><td>Tricloro (pastilha no flutuador)</td><td>Sim, e muito</td><td>Libera devagar, dura dias; cômodo</td><td>Baixa o pH; cianúrico sobe rápido; pastilha no fundo mancha o revestimento</td></tr>
+          <tr><td>Tricloro 90% (pastilha no flutuador)</td><td>Sim, e muito</td><td>Libera devagar, dura dias; cômodo</td><td>Baixa o pH; cianúrico sobe rápido; pastilha no fundo mancha o revestimento</td></tr>
           <tr><td>Hipoclorito de sódio (líquido)</td><td>Não</td><td>Não gera cianúrico nem sobe a dureza; bom pra dosadora (dosador automático)</td><td>Fraco (10–12%): precisa de muito volume; perde força guardado; sobe o pH</td></tr>
         </tbody>
       </table></div>
@@ -327,7 +350,7 @@
       <details class="glossary"><summary>Pouco cálcio corrói e muito faz crosta? Como assim?</summary>
         <p>Isso. Abaixo de 200 ppm a água busca cálcio no revestimento e nos equipamentos. Acima de 400 ppm ela não aguenta segurar tudo dissolvido e o excesso gruda nas paredes como crosta branca, tipo calcário de chaleira, além de turvar a água. Entre <strong>200 e 400 ppm</strong> a água está “satisfeita”: não come nem deposita nada.</p></details>
       <details class="glossary"><summary>De onde sai esse número 785 da piscina oval e redonda?</summary>
-        <p>É o desconto dos cantos que esses formatos não têm. Retangular multiplica por <strong>1.000</strong>; redonda e oval multiplicam por <strong>785</strong>. Oval: diâmetro maior × diâmetro menor × profundidade média × 785 = litros. Ex.: 8 × 4 × 1,4 × 785 = 35.168 litros.</p></details>
+        <p>É o desconto dos cantos que esses formatos não têm. Retangular e quadrada multiplicam por <strong>1.000</strong> (quadrada: lado × lado × profundidade média × 1.000); redonda e oval multiplicam por <strong>785</strong>. Oval: diâmetro maior × diâmetro menor × profundidade média × 785 = litros. Ex.: 8 × 4 × 1,4 × 785 = 35.168 litros.</p></details>
       <details class="glossary"><summary>O que é o ácido cianúrico, afinal?</summary>
         <p>É o <strong>guarda-sol do cloro</strong>: ajuda a evitar que o cloro evapore no sol. Pouco (abaixo de 30 ppm), o sol consome o cloro em horas. Em excesso (acima de 70 ppm), o guarda-sol vira prisão: o cloro fica preso nele e perde a força de ação bactericida e algicida (matar bactéria e alga), mesmo o teste mostrando cloro na água. Ideal: <strong>30 a 50 ppm</strong>. Dicloro e pastilha de tricloro jogam cianúrico a cada dose; hipoclorito de cálcio não.</p></details>
       <details class="glossary"><summary>Por que a receita manda aplicar só metade primeiro?</summary>
@@ -360,6 +383,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=10"></script>
-  <script type="module" src="assets/js/firebase.js?v=15"></script>
+  <script type="module" src="assets/js/firebase.js?v=16"></script>
 </body>
 </html>

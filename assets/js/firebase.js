@@ -170,7 +170,7 @@ async function loadClients() {
   box.innerHTML = clients.map((c) => `
     <div class="client-item">
       <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}` : ''}
-      <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
+      <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[c.shape]}` : ''}${c.chlorineType ? ` · cloro ${c.chlorineType}%` : ''}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="save" data-id="${c.id}">💾 Salvar visita de hoje</button>
@@ -185,7 +185,9 @@ async function clientAction(act, id) {
   const c = clients.find((x) => x.id === id);
   if (!c) return;
   if (act === 'use') {
-    if (c.volume) { $('volume').value = c.volume; $('volume').dispatchEvent(new Event('input')); }
+    if (c.volume) $('volume').value = c.volume;
+    if (c.chlorineType) $('chlorineType').value = String(c.chlorineType);
+    $('volume').dispatchEvent(new Event('input'));
     $('clientes').hidden = true; document.body.style.overflow = '';
     document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
   }
@@ -225,7 +227,8 @@ $('add-client-btn').addEventListener('click', async () => {
   await addDoc(collection(db, 'users', user.uid, 'clients'), {
     name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
     volume: num('client-volume') || null, day: $('client-day').value,
-    price: num('client-price') || null, note: $('client-note').value.trim(), createdAt: serverTimestamp(),
+    price: num('client-price') || null, note: $('client-note').value.trim(),
+    chlorineType: num('client-chlorine'), shape: clientShape, dimA: num('client-dimA') || null, dimB: num('client-dimB') || null, dimC: num('client-dimC') || null, createdAt: serverTimestamp(),
   });
   ['client-name','client-phone','client-address','client-volume','client-price','client-note'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
@@ -259,7 +262,7 @@ function renderPoolData(p) {
     return;
   }
   $('pool-form').hidden = true; $('edit-pool-btn').hidden = false;
-  $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${Number(p.volume).toLocaleString('pt-BR')} litros · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
+  $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${Number(p.volume).toLocaleString('pt-BR')} litros${p.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[p.shape]}` : ''} · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
 }
 $('save-pool-btn').addEventListener('click', async () => {
   if (!user) return;
@@ -309,3 +312,28 @@ $('edit-pool-btn').addEventListener('click', () => {
   $('edit-pool-btn').hidden = true;
   $('pool-form').scrollIntoView({ behavior: 'smooth' });
 });
+
+let clientShape = '';
+function selectClientShape(shape) {
+  clientShape = shape;
+  document.querySelectorAll('.client-shape-btn').forEach((b) => b.classList.toggle('selected', b.dataset.shape === shape));
+  $('client-dims').hidden = !shape;
+  $('client-dimB-field').hidden = shape === 'round' || shape === 'square';
+  $('client-dimA-label').textContent = shape === 'round' ? 'Diâmetro (m)' : shape === 'oval' ? 'Diâmetro maior (m)' : shape === 'square' ? 'Lado (m)' : 'Comprimento (m)';
+  $('client-dimB-label').textContent = shape === 'oval' ? 'Diâmetro menor (m)' : 'Largura (m)';
+  calcClientVolume();
+}
+function calcClientVolume() {
+  const a = num('client-dimA'), b = num('client-dimB'), c = num('client-dimC');
+  let v = 0;
+  if (clientShape === 'rect') v = a * b * c * 1000;
+  if (clientShape === 'square') v = a * a * c * 1000;
+  if (clientShape === 'round') v = a * a * c * 785;
+  if (clientShape === 'oval') v = a * b * c * 785;
+  if (v > 0) {
+    $('client-volume').value = Math.round(v);
+    $('client-volume-calc').textContent = `📐 Pelas medidas, a piscina do cliente tem cerca de ${Math.round(v).toLocaleString('pt-BR')} litros.`;
+  } else $('client-volume-calc').textContent = '';
+}
+document.querySelectorAll('.client-shape-btn').forEach((btn) => btn.addEventListener('click', () => selectClientShape(btn.dataset.shape)));
+['client-dimA','client-dimB','client-dimC'].forEach((id) => $(id).addEventListener('input', calcClientVolume));
