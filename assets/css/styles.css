@@ -230,3 +230,5 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 
 #clients-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #clients-tabs a{height:46px;border-radius:14px!important;font-size:.95rem}
+
+#clients-tabs a.active{border:3px solid #0369a1!important;box-shadow:0 0 0 3px #bae6fd}
