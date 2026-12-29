@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=22" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=23" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -161,6 +161,21 @@
           <div class="grid" style="margin-top:10px">
             <label>Nome da piscina<input id="pool-name" type="text" placeholder="Ex.: Piscina de casa"></label>
             <label>Volume (litros)<input id="pool-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+          </div>
+          <p class="note"><strong>Não sabe o volume?</strong> Escolha o formato da piscina e digite as medidas — o site calcula os litros pra você.</p>
+          <div class="shape-picker">
+            <button type="button" class="shape-btn" data-shape="rect"><span class="shape-icon shape-rect"></span>Retangular</button>
+            <button type="button" class="shape-btn" data-shape="square"><span class="shape-icon shape-square"></span>Quadrada</button>
+            <button type="button" class="shape-btn" data-shape="round"><span class="shape-icon shape-round"></span>Redonda</button>
+            <button type="button" class="shape-btn" data-shape="oval"><span class="shape-icon shape-oval"></span>Oval</button>
+          </div>
+          <div class="grid" id="pool-dims" hidden>
+            <label><span id="pool-dimA-label">Comprimento (m)</span><input id="pool-dimA" type="number" min="0" step="0.1" placeholder="Ex.: 8"></label>
+            <label id="pool-dimB-field"><span id="pool-dimB-label">Largura (m)</span><input id="pool-dimB" type="number" min="0" step="0.1" placeholder="Ex.: 4"></label>
+            <label>Profundidade média (m)<input id="pool-dimC" type="number" min="0" step="0.1" placeholder="Ex.: 1,4"></label>
+          </div>
+          <p id="pool-volume-calc" class="note"></p>
+          <div class="grid">
             <label>Tipo de cloro
               <select id="pool-chlorine">
                 <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
@@ -337,6 +352,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=13"></script>
+  <script type="module" src="assets/js/firebase.js?v=14"></script>
 </body>
 </html>

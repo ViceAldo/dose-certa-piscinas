@@ -37,6 +37,8 @@ async function loadPoolProfile() {
   if (p.volume) $('volume').value = p.volume;
   if (p.chlorineType) $('chlorineType').value = String(p.chlorineType);
   $('pool-name').value = p.name || '';
+  if (p.shape) selectPoolShape(p.shape);
+  $('pool-dimA').value = p.dimA || ''; $('pool-dimB').value = p.dimB || ''; $('pool-dimC').value = p.dimC || '';
   $('pool-volume').value = p.volume || '';
   if (p.chlorineType) $('pool-chlorine').value = String(p.chlorineType);
   renderPoolData(p);
@@ -259,7 +261,7 @@ function renderPoolData(p) {
 }
 $('save-pool-btn').addEventListener('click', async () => {
   if (!user) return;
-  const data = { name: $('pool-name').value.trim(), volume: num('pool-volume') || null, chlorineType: num('pool-chlorine'), updatedAt: serverTimestamp() };
+  const data = { name: $('pool-name').value.trim(), volume: num('pool-volume') || null, chlorineType: num('pool-chlorine'), shape: poolShape, dimA: num('pool-dimA') || null, dimB: num('pool-dimB') || null, dimC: num('pool-dimC') || null, updatedAt: serverTimestamp() };
   await setDoc(doc(db, 'users', user.uid, 'pools', 'principal'), data, { merge: true });
   if (data.volume) $('volume').value = data.volume;
   $('chlorineType').value = String(data.chlorineType);
@@ -274,3 +276,28 @@ $('show-client-form').addEventListener('click', () => {
   $('show-client-form').textContent = form.hidden ? '➕ Adicionar novo cliente' : '✕ Fechar cadastro';
   if (!form.hidden) $('client-name').focus();
 });
+
+let poolShape = '';
+function selectPoolShape(shape) {
+  poolShape = shape;
+  document.querySelectorAll('.shape-btn').forEach((b) => b.classList.toggle('selected', b.dataset.shape === shape));
+  $('pool-dims').hidden = !shape;
+  $('pool-dimB-field').hidden = shape === 'round' || shape === 'square';
+  $('pool-dimA-label').textContent = shape === 'round' ? 'Diâmetro (m)' : shape === 'oval' ? 'Diâmetro maior (m)' : shape === 'square' ? 'Lado (m)' : 'Comprimento (m)';
+  $('pool-dimB-label').textContent = shape === 'oval' ? 'Diâmetro menor (m)' : 'Largura (m)';
+  calcPoolVolume();
+}
+function calcPoolVolume() {
+  const a = num('pool-dimA'), b = num('pool-dimB'), c = num('pool-dimC');
+  let v = 0;
+  if (poolShape === 'rect') v = a * b * c * 1000;
+  if (poolShape === 'square') v = a * a * c * 1000;
+  if (poolShape === 'round') v = a * a * c * 785;
+  if (poolShape === 'oval') v = a * b * c * 785;
+  if (v > 0) {
+    $('pool-volume').value = Math.round(v);
+    $('pool-volume-calc').textContent = `📐 Pelas medidas, sua piscina tem cerca de ${Math.round(v).toLocaleString('pt-BR')} litros.`;
+  } else $('pool-volume-calc').textContent = '';
+}
+document.querySelectorAll('.shape-btn').forEach((btn) => btn.addEventListener('click', () => selectPoolShape(btn.dataset.shape)));
+['pool-dimA','pool-dimB','pool-dimC'].forEach((id) => $(id).addEventListener('input', calcPoolVolume));
