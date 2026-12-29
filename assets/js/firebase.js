@@ -34,7 +34,7 @@ async function loadPoolProfile() {
   const snap = await getDoc(doc(db, 'users', user.uid, 'pools', 'principal'));
   if (!snap.exists()) return;
   const p = snap.data();
-  if (p.volume) $('volume').value = p.volume;
+  if (p.volume) { $('volume').value = p.volume; $('drain-volume').value = p.volume; calcDrain(); }
   if (p.chlorineType) $('chlorineType').value = String(p.chlorineType);
   $('pool-name').value = p.name || '';
   if (p.shape) selectPoolShape(p.shape);
@@ -323,7 +323,7 @@ $('save-pool-btn').addEventListener('click', async () => {
   if (!user) return;
   const data = { name: $('pool-name').value.trim(), volume: num('pool-volume') || null, chlorineType: num('pool-chlorine'), shape: poolShape, dimA: num('pool-dimA') || null, dimB: num('pool-dimB') || null, dimC: num('pool-dimC') || null, updatedAt: serverTimestamp() };
   await setDoc(doc(db, 'users', user.uid, 'pools', 'principal'), data, { merge: true });
-  if (data.volume) $('volume').value = data.volume;
+  if (data.volume) { $('volume').value = data.volume; $('drain-volume').value = data.volume; calcDrain(); }
   $('chlorineType').value = String(data.chlorineType);
   $('volume').dispatchEvent(new Event('input'));
   renderPoolData(data);
