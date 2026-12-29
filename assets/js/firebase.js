@@ -117,7 +117,7 @@ onAuthStateChanged(auth, async (u) => {
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
     $('pool-data').innerHTML = `<strong>🏊 Minha piscina</strong><div class="history-nums">${num('volume') ? Number(num('volume')).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${num('chlorineType')}%</div>`;
-    try { await loadPoolProfile(); await loadHistory(); }
+    try { await loadPoolProfile(); await loadHistory(); await loadProMode(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
 });
@@ -241,3 +241,15 @@ function loadIntoCalculator(t) {
   $('volume').dispatchEvent(new Event('input'));
   document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
 }
+
+async function loadProMode() {
+  const snap = await getDoc(doc(db, 'users', user.uid, 'profile', 'main'));
+  const on = snap.exists() && snap.data().professional === true;
+  $('pro-mode').checked = on;
+  $('open-clients').hidden = !on;
+}
+$('pro-mode').addEventListener('change', async () => {
+  const on = $('pro-mode').checked;
+  $('open-clients').hidden = !on;
+  if (user) await setDoc(doc(db, 'users', user.uid, 'profile', 'main'), { professional: on }, { merge: true });
+});

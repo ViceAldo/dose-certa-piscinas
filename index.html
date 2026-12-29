@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=19" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -26,7 +26,8 @@
         <nav class="menu-links">
           <a href="#calculadora">🧪 Calculadora</a>
           <a href="#" id="open-my-pool">📒 Minha piscina e histórico</a>
-          <a href="#" id="open-clients">👥 Meus clientes <small>(profissional)</small></a>
+          <a href="#" id="open-clients" hidden>👥 Meus clientes <small>(profissional)</small></a>
+          <label class="pro-toggle"><span>🧑‍🔧 Modo profissional<br><small>Para quem trabalha cuidando de piscinas de clientes</small></span><input type="checkbox" id="pro-mode"></label>
           <a href="#duvidas">❓ Dúvidas de iniciante</a>
           <a href="ebook/">📖 Guia em PDF</a>
         </nav>
@@ -317,6 +318,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=7"></script>
+  <script type="module" src="assets/js/firebase.js?v=8"></script>
 </body>
 </html>
