@@ -239,6 +239,12 @@ async function loadClients() {
     </div>`).join('');
   box.querySelectorAll('button[data-act]').forEach((btn) => btn.addEventListener('click', () => clientAction(btn.dataset.act, btn.dataset.id)));
 }
+function closeClientPanels(except = '') {
+  if (except !== 'invite') document.querySelectorAll('.invite-card').forEach((el) => el.remove());
+  if (except !== 'hist') $('client-detail').innerHTML = '';
+  if (except !== 'wa') document.querySelectorAll('.wa-menu').forEach((el) => { el.hidden = true; });
+  if (except !== 'form') { $('client-form').hidden = true; $('show-client-form').textContent = '➕ Adicionar novo cliente'; }
+}
 async function clientAction(act, id) {
   const c = clients.find((x) => x.id === id);
   if (!c) return;
@@ -261,7 +267,7 @@ async function clientAction(act, id) {
     });
     $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
   }
-  if (act === 'hist') {
+  if (act === 'hist') { closeClientPanels('hist');
     const q = query(collection(db, 'users', user.uid, 'clients', id, 'visits'), orderBy('date', 'desc'));
     const snap = await getDocs(q);
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -290,7 +296,7 @@ async function clientAction(act, id) {
     }));
     $('client-detail').scrollIntoView({ behavior: 'smooth' });
   }
-  if (act === 'edit') {
+  if (act === 'edit') { closeClientPanels('form');
     editingClientId = id;
     $('client-name').value = c.name || ''; $('client-type').value = c.type || 'pessoa'; $('client-phone').value = c.phone || '';
     $('client-address').value = c.address || ''; $('client-volume').value = c.volume || '';
@@ -305,7 +311,7 @@ async function clientAction(act, id) {
     $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
     $('client-form').scrollIntoView({ behavior: 'smooth' });
   }
-  if (act === 'wa-menu') {
+  if (act === 'wa-menu') { closeClientPanels('wa');
     const menu = $(`wa-menu-${id}`);
     menu.hidden = !menu.hidden;
     return;
@@ -319,7 +325,7 @@ async function clientAction(act, id) {
       .replaceAll('{receita}', $('result').innerText.replace('📋 Copiar receita', '').trim());
     window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   }
-  if (act === 'share') {
+  if (act === 'share') { closeClientPanels('invite');
     const daysSel = document.getElementById(`share-days-${id}`);
     try {
       let code, link, expiresAt;
