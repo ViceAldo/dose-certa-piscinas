@@ -316,6 +316,8 @@ async function clientAction(act, id) {
     if (c.shape) selectClientShape(c.shape);
     $('client-dimA').value = c.dimA || ''; $('client-dimB').value = c.dimB || ''; $('client-dimC').value = c.dimC || '';
     calcClientVolume();
+    const editItem = document.getElementById(`client-item-${id}`);
+    if (editItem) editItem.after($('client-form'));
     $('client-form').hidden = false;
     $('show-client-form').textContent = '✕ Fechar cadastro';
     $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
