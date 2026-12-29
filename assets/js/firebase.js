@@ -113,7 +113,7 @@ async function loadHistory() {
     if (t) loadIntoCalculator(t);
   }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
-    if (!confirm('Excluir este registro do histórico? Não tem volta.')) return;
+    if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
     await deleteDoc(doc(db, 'users', user.uid, 'pools', 'principal', 'tests', btn.dataset.id));
     loadHistory();
   }));
@@ -170,6 +170,19 @@ $('pool-back').addEventListener('click', closePoolScreen);
 // ---- Modo profissional: clientes ----
 let clients = [];
 let editingClientId = null;
+function confirmBox(title, text, okLabel = 'Excluir') {
+  return new Promise((resolve) => {
+    const o = document.createElement('div');
+    o.className = 'modal-overlay';
+    o.innerHTML = `<div class="modal-box"><h3>${title}</h3><p>${text}</p>
+      <div class="modal-actions"><button class="ghost" data-no>Voltar</button>
+      <button class="modal-danger" data-yes>${okLabel}</button></div></div>`;
+    document.body.appendChild(o);
+    o.querySelector('[data-yes]').onclick = () => { o.remove(); resolve(true); };
+    o.querySelector('[data-no]').onclick = () => { o.remove(); resolve(false); };
+    o.onclick = (e) => { if (e.target === o) { o.remove(); resolve(false); } };
+  });
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadClients() {
   const box = $('clients-list');
@@ -241,7 +254,7 @@ async function clientAction(act, id) {
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      if (!confirm('Excluir este registro do histórico? Não tem volta.')) return;
+      if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
       await deleteDoc(doc(db, 'users', user.uid, 'clients', id, 'visits', btn.dataset.delVisit));
       clientAction('hist', id);
     }));
@@ -316,7 +329,7 @@ async function clientAction(act, id) {
         box.querySelectorAll('[data-copy]')[1].dataset.copy = fresh.code;
       });
       box.querySelector('[data-cancel]').addEventListener('click', async () => {
-        if (!confirm('Cancelar este convite? Quem tem o link/código perde o acesso.')) return;
+        if (!(await confirmBox('Cancelar convite?', 'Quem tem o link ou o código perde o acesso na hora.', 'Cancelar convite'))) return;
         await deleteDoc(doc(db, 'shares', code));
         await setDoc(doc(db, 'users', user.uid, 'clients', id), { shareCode: null }, { merge: true });
         box.innerHTML = '<h3>Convite cancelado</h3><p>O link e o código antigos não funcionam mais.</p><button class="invite-share" data-regen>Gerar um convite novo</button><div class="invite-actions"><button data-collapse>▲ Recolher</button></div>';
