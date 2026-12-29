@@ -140,7 +140,7 @@
       </details>
       <button id="calculate" class="primary">Ver a receita 👇</button>
       <p class="note">⚠️ Doses são estimativas a partir das fórmulas conferidas. <strong>O rótulo do seu produto prevalece.</strong> Aplique um produto de cada vez, com a bomba circulando, e reteste antes de completar a dose.</p>
-      <div id="result" aria-live="polite"></div>
+      <div id="result" aria-live="polite" hidden></div>
       <div id="save-bar" class="save-bar" hidden>
         <h3>💾 Guardar este teste</h3>
         <div class="grid">
@@ -264,7 +264,7 @@
       </div>
     </section>
 
-    <section id="faixas" class="card">
+    <section id="faixas" class="card" hidden>
       <h2>2. Faixas ideais</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Parâmetro</th><th>Faixa ideal</th><th>Alvo</th><th>Limite aceitável</th><th>Pra que serve</th></tr></thead>
@@ -280,7 +280,7 @@
       <p class="note">Ordem de rotina: <strong>alcalinidade → pH → cloro</strong>. No resgate (vai drenar), a alcalinidade vai por último, pra não jogar bicarbonato pelo ralo.</p>
     </section>
 
-    <section id="diagnostico" class="card">
+    <section id="diagnostico" class="card" hidden>
       <h2>3. Diagnóstico pela cor da água</h2>
       <div class="grid cards">
         <article><h3>🟢 Verde</h3><p>Alga viva. Baixar o pH pra 7,0–7,2 → supercloração (dose forte de cloro, o “choque”) → esperar 12h → algicida de choque sem cobre → decantar (fazer a sujeira afundar) → aspirar drenando (aspirar o fundo jogando a água fora) → corrigir alcalinidade, pH e cloro.</p></article>
@@ -290,7 +290,7 @@
       </div>
     </section>
 
-    <section id="produtos" class="card">
+    <section id="produtos" class="card" hidden>
       <h2>4. Biblioteca de produtos</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Produto</th><th>Pra quê</th><th>Dose de referência / 1.000 L</th><th>Cuidado</th></tr></thead>
@@ -319,7 +319,7 @@
       <p class="note"><strong>Receita do sol:</strong> cianúrico entre 30–50 ppm (se faltar, adicione ácido cianúrico uma vez: 1 g/1.000 L sobe 1 ppm) + hipoclorito de cálcio na rotina e no choque, aplicado no fim da tarde. Assim o guarda-sol fica no tamanho certo pra sempre.</p>
     </section>
 
-    <section id="drenar" class="card">
+    <section id="drenar" class="card" hidden>
       <h2>5. Drenar água: quando precisa e como fazer</h2>
       <p class="note">Tem coisa que <strong>nenhum produto tira</strong> da água: cianúrico alto, dureza cálcica alta e excesso de sais só saem <strong>diluindo</strong> — tirando parte da água e completando com água nova. É como suco forte demais: não adianta mexer, tem que botar mais água.</p>
       <div class="save-bar" id="drain-calc">
@@ -370,7 +370,7 @@
       <p class="note">A mesma diluição serve para <strong>dureza cálcica acima de 400 ppm</strong> (alvo ~300, o número que você quer) e para água “velha” que não responde mais a produto nenhum.</p>
     </section>
 
-    <section id="duvidas" class="card">
+    <section id="duvidas" class="card" hidden>
       <h2>Dúvidas que todo iniciante tem</h2>
       <details class="glossary"><summary>Quem come o revestimento: a água ou o cloro?</summary>
         <p>São dois “comedores” diferentes. <strong>Água com pouco cálcio</strong> (dureza abaixo de 200 ppm) fica “faminta” e dissolve o cálcio do cimento e do rejunte pra se equilibrar, igual açúcar no café — acontece mesmo sem cloro. <strong>O cloro</strong> come matéria orgânica (bactéria, alga, suor), que é o trabalho dele; mas cloro em excesso, principalmente com pH baixo, desbota o vinil, resseca borracha e enferruja metal. Com tudo na faixa ideal, ninguém come nada: só a sujeira morre.</p></details>
@@ -409,7 +409,7 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=10"></script>
+  <script type="module" src="assets/js/app.js?v=11"></script>
   <script type="module" src="assets/js/firebase.js?v=26"></script>
 </body>
 </html>
