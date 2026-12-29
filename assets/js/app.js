@@ -44,6 +44,7 @@ function calculate(scroll = false) {
   const appearance = $('appearance').value;
   const ph = num('ph'), ta = num('alkalinity'), fc = num('chlorine');
   const cya = $('cya').value === '' ? null : num('cya');
+  const hardness = $('hardness').value === '' ? null : num('hardness');
   const conc = num('chlorineType');
   const out = $('result');
   if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
@@ -62,6 +63,12 @@ function calculate(scroll = false) {
     alerts.push(`<div class="alert warn">Com cianúrico em ${cya} ppm, o cloro livre mínimo recomendado é ~<strong>${minFreeChlorineForCya(cya).toFixed(1).replace('.', ',')} ppm</strong> (regra dos 7,5%).</div>`);
   }
 
+  if (hardness !== null && hardness < 200) {
+    alerts.push(`<div class="alert warn"><strong>Dureza cálcica baixa (${hardness} ppm):</strong> água “faminta” de cálcio corrói revestimento e equipamentos. Suba com cloreto de cálcio (elevador de dureza): cerca de <strong>${formatAmount((300 - hardness) * 1.4 * volume / 1000)}</strong> para mirar ~300 ppm, em partes e retestando. Vale o rótulo.</div>`);
+  }
+  if (hardness !== null && hardness > 400) {
+    alerts.push(`<div class="alert warn"><strong>Dureza cálcica alta (${hardness} ppm):</strong> risco de crosta branca e água turva. Não existe produto pra baixar: só diluindo, trocando parte da água. Mantenha o pH em 7,2–7,4 pra não formar calcário.</div>`);
+  }
   const alkalinityStep = () => {
     if (ta < 80) return step('Alcalinidade com bicarbonato',
       formatAmount(bicarbonateGrams(volume, ta, 100)),
@@ -130,6 +137,7 @@ function calculate(scroll = false) {
     chip('Alcalinidade', `${ta} ppm`, ta >= 80 && ta <= 120),
     chip('Cloro livre', `${String(fc).replace('.', ',')} ppm`, fc >= 1 && fc <= 3, fc > 3 && fc <= 5),
     cya !== null ? chip('Cianúrico', `${cya} ppm`, cya >= 30 && cya <= 50, cya > 50 && cya <= 70) : '',
+    hardness !== null ? chip('Dureza', `${hardness} ppm`, hardness >= 200 && hardness <= 400, hardness > 400) : '',
   ].join('');
 
   out.innerHTML = `<div class="recipe">

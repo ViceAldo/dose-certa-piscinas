@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=5" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -34,6 +34,15 @@
     <section id="calculadora" class="card">
       <h2>1. Sua piscina e o teste da água</h2>
       <p class="note">Os números que já estão nos campos são <strong>só um exemplo</strong>. Troque pelos da sua piscina e do seu teste — a receita atualiza sozinha.</p>
+      <div class="test-types" aria-label="Tipos de teste">
+        <p class="field-label">Como é o seu teste? Reconheça pelo desenho:</p>
+        <div class="test-grid">
+          <div class="test-card"><span class="test-illu dropper"><i></i></span><strong>De gota</strong><small>frasquinhos que pingam no tubo. O mais preciso.</small></div>
+          <div class="test-card"><span class="test-illu strip"><i></i><i></i><i></i><i></i></span><strong>De fita</strong><small>mergulha a tirinha e compara os quadradinhos. Rápido, menos preciso.</small></div>
+          <div class="test-card"><span class="test-illu scale"><i></i></span><strong>Escala de cor</strong><small>compara a cor do tubo com a tabela do kit. Comum p/ pH e cloro.</small></div>
+        </div>
+        <p class="note">Qualquer um serve: é só copiar os números dele nos campos abaixo. Se o seu não mede cianúrico nem dureza, deixe esses campos vazios.</p>
+      </div>
       <div class="grid">
         <label>Volume da piscina (litros)
           <input id="volume" type="number" min="0" step="100" value="30000" inputmode="numeric" />
@@ -76,6 +85,9 @@
         <label>Ácido cianúrico (ppm) <small class="hint">se o seu teste mede; se não, deixe vazio</small>
           <input id="cya" type="number" min="0" step="1" placeholder="opcional" inputmode="numeric" />
         </label>
+        <label>Dureza cálcica (ppm) <small class="hint">ideal: 200 a 400; se não mede, deixe vazio</small>
+          <input id="hardness" type="number" min="0" step="1" placeholder="opcional" inputmode="numeric" />
+        </label>
         <label class="wide">Seu cloro granulado <small class="hint">olhe a % escrita no balde do seu cloro</small>
           <select id="chlorineType">
             <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
@@ -93,6 +105,7 @@
           <li><strong>pH</strong> diz se a água tá ácida (baixo, arde o olho) ou alcalina (alto, turva). Sobe com <strong>barrilha</strong>, baixa com <strong>redutor de pH</strong>.</li>
           <li><strong>Cloro livre</strong> é o cloro que tá trabalhando contra bactéria e alga.</li>
           <li><strong>Ácido cianúrico</strong> é o “protetor solar” do cloro. Pouco, o sol come o cloro; demais, ele trava o cloro.</li>
+          <li><strong>Dureza cálcica</strong> é o cálcio dissolvido na água, tipo o calcário da chaleira. Pouco, a água “come” o revestimento; muito, forma crosta branca e turva. Ideal: 200 a 400 ppm. Nem todo teste mede — se o seu não mede, ignore.</li>
           <li><strong>Decantar</strong> é fazer a sujeira afundar pra aspirar pelo fundo, jogando essa água fora (drenando).</li>
           <li><strong>Retrolavar</strong> é lavar o filtro ao contrário pra tirar a sujeira presa nele.</li>
         </ul>
@@ -111,7 +124,7 @@
           <tr><td>Alcalinidade total</td><td>80 – 120 ppm</td><td>100 ppm</td><td>“Âncora” que impede o pH de oscilar</td></tr>
           <tr><td>Cloro livre</td><td>1 – 3 ppm</td><td>2,5 ppm</td><td>Mata bactérias e algas (mínimo sobe com o cianúrico)</td></tr>
           <tr><td>Ácido cianúrico</td><td>30 – 50 ppm</td><td>40 ppm</td><td>“Protetor solar” do cloro; acima de 70 trava o cloro</td></tr>
-          <tr><td>Dureza cálcica</td><td>200 – 400 ppm</td><td>—</td><td>Protege revestimento e equipamentos</td></tr>
+          <tr><td>Dureza cálcica</td><td>200 – 400 ppm</td><td>—</td><td>Cálcio dissolvido: pouco corrói o revestimento, muito forma crosta branca</td></tr>
         </tbody>
       </table></div>
       <p class="note">Ordem de rotina: <strong>alcalinidade → pH → cloro</strong>. No resgate (vai drenar), a alcalinidade vai por último, pra não jogar bicarbonato pelo ralo.</p>
@@ -173,6 +186,6 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=5"></script>
+  <script type="module" src="assets/js/app.js?v=6"></script>
 </body>
 </html>
