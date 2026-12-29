@@ -630,3 +630,5 @@ $('add-template-btn').addEventListener('click', async () => {
   if (user) await setDoc(doc(db,'users',user.uid,'profile','messages'), { custom: customTemplates }, { merge:true });
   $('templates-status').textContent = `✅ Mensagem “${name}” adicionada e salva!`;
 });
+
+document.querySelector('.menu-links a[href="#duvidas"]').addEventListener('click', () => toggleMenu(false));

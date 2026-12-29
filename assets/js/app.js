@@ -174,7 +174,7 @@ document.querySelectorAll('.appearance-btn').forEach((btn) => {
 calculate();
 
 // Topicos escondidos: so aparecem ao clicar na aba (menos rolagem)
-document.querySelectorAll('.tabs a[href^="#"]').forEach((a) => {
+document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href').slice(1);
     if (id === 'calculadora') return;
