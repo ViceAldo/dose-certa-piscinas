@@ -221,7 +221,7 @@ async function loadClients() {
   const visible = clients.filter((c) => (!typeFilter || (c.type || 'pessoa') === typeFilter) &&
     (!term || `${c.name} ${c.address || ''} ${c.phone || ''}`.toLowerCase().includes(term)));
   box.innerHTML = (visible.length ? '' : '<p class="note">Nenhum cliente encontrado com esse filtro.</p>') + visible.map((c) => `
-    <div class="client-item">
+    <div class="client-item" id="client-item-${c.id}">
       <strong>${c.type === 'empresa' ? '🏢' : '👤'} ${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}${c.time ? ` às ${esc(c.time)}` : ''}` : ''}
       <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[c.shape]}` : ''}${c.chlorineType ? ` · cloro ${c.chlorineType}%` : ''}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
@@ -317,7 +317,9 @@ async function clientAction(act, id) {
     $('client-form').hidden = false;
     $('show-client-form').textContent = '✕ Fechar cadastro';
     $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
-    $('client-form').scrollIntoView({ behavior: 'smooth' });
+    const item = document.getElementById(`client-item-${id}`);
+    if (item) item.after($('client-form'));
+    $('client-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   if (act === 'wa-menu') { closeClientPanels('wa');
     const menu = $(`wa-menu-${id}`);
