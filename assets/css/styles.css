@@ -237,3 +237,6 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 
 .history-item{padding-right:64px}
 .export-label{display:block;margin-bottom:6px}
+
+.metrics table{font-size:.78rem}
+.metrics th,.metrics td{padding:5px 4px}
