@@ -322,7 +322,12 @@ async function clientAction(act, id) {
   if (act === 'share') {
     const daysSel = document.getElementById(`share-days-${id}`);
     try {
-      const { code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
+      let code, link, expiresAt;
+      if (c.shareCode) {
+        const existing = await getDoc(doc(db, 'shares', c.shareCode));
+        if (existing.exists()) { code = c.shareCode; expiresAt = existing.data().expiresAt || null; link = `${location.origin}${location.pathname}?ver=${code}`; }
+      }
+      if (!code) ({ code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0));
       const box = document.createElement('div');
       document.querySelectorAll('.invite-card').forEach((el) => el.remove());
       box.className = 'invite-card';
