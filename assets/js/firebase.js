@@ -159,6 +159,7 @@ $('pool-back').addEventListener('click', closePoolScreen);
 
 // ---- Modo profissional: clientes ----
 let clients = [];
+let editingClientId = null;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadClients() {
   const box = $('clients-list');
@@ -175,6 +176,7 @@ async function loadClients() {
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="save" data-id="${c.id}">💾 Salvar visita de hoje</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
+        <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
         ${c.phone ? `<a target="_blank" rel="noopener" href="https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent('Olá ' + c.name + '! Passei hoje para cuidar da sua piscina. Segue o relatório da visita:\n\n' + $('result').innerText.replace('📋 Copiar receita', '').trim())}">💬 WhatsApp</a>` : ''}
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
       </div>
@@ -214,6 +216,21 @@ async function clientAction(act, id) {
     }));
     $('client-detail').scrollIntoView({ behavior: 'smooth' });
   }
+  if (act === 'edit') {
+    editingClientId = id;
+    $('client-name').value = c.name || ''; $('client-phone').value = c.phone || '';
+    $('client-address').value = c.address || ''; $('client-volume').value = c.volume || '';
+    $('client-price').value = c.price || ''; $('client-note').value = c.note || '';
+    $('client-day').value = c.day || '';
+    if (c.chlorineType) $('client-chlorine').value = String(c.chlorineType);
+    if (c.shape) selectClientShape(c.shape);
+    $('client-dimA').value = c.dimA || ''; $('client-dimB').value = c.dimB || ''; $('client-dimC').value = c.dimC || '';
+    calcClientVolume();
+    $('client-form').hidden = false;
+    $('show-client-form').textContent = '✕ Fechar cadastro';
+    $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
+    $('client-form').scrollIntoView({ behavior: 'smooth' });
+  }
   if (act === 'del') {
     await deleteDoc(doc(db, 'users', user.uid, 'clients', id));
     $('client-detail').innerHTML = '';
@@ -224,15 +241,22 @@ $('add-client-btn').addEventListener('click', async () => {
   if (!user) { $('clients-status').textContent = 'Entre na sua conta pelo menu ☰ primeiro.'; return; }
   const name = $('client-name').value.trim();
   if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
-  await addDoc(collection(db, 'users', user.uid, 'clients'), {
+  const data = {
     name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
     volume: num('client-volume') || null, day: $('client-day').value,
     price: num('client-price') || null, note: $('client-note').value.trim(),
-    chlorineType: num('client-chlorine'), shape: clientShape, dimA: num('client-dimA') || null, dimB: num('client-dimB') || null, dimC: num('client-dimC') || null, createdAt: serverTimestamp(),
-  });
+    chlorineType: num('client-chlorine'), shape: clientShape, dimA: num('client-dimA') || null, dimB: num('client-dimB') || null, dimC: num('client-dimC') || null,
+  };
+  if (editingClientId) {
+    await setDoc(doc(db, 'users', user.uid, 'clients', editingClientId), data, { merge: true });
+    editingClientId = null;
+    $('add-client-btn').textContent = 'Salvar cliente';
+  } else {
+    await addDoc(collection(db, 'users', user.uid, 'clients'), { ...data, createdAt: serverTimestamp() });
+  }
   ['client-name','client-phone','client-address','client-volume','client-price','client-note'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
-  $('clients-status').textContent = `✅ Cliente ${name} cadastrado!`;
+  $('clients-status').textContent = `✅ Cliente ${name} salvo!`;
   $('client-form').hidden = true;
   $('show-client-form').textContent = '➕ Adicionar novo cliente';
   loadClients();
