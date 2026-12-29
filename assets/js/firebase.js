@@ -300,7 +300,9 @@ async function clientAction(act, id) {
       const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
       if (v) loadIntoCalculator({ ...v, volume: c.volume });
     }));
-    $('client-detail').scrollIntoView({ behavior: 'smooth' });
+    const hItem = document.getElementById(`client-item-${id}`);
+    if (hItem) hItem.after($('client-detail'));
+    $('client-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   if (act === 'edit') {
     if (!$('client-form').hidden && editingClientId === id) { closeClientPanels(); editingClientId = null; return; }
