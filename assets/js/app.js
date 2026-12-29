@@ -177,6 +177,7 @@ calculate();
 document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href').slice(1);
+    if (id === 'calculadora') { ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = true; }); document.body.style.overflow = ''; document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' }); return; }
     if (id === 'calculadora') return;
     e.preventDefault();
     ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = s !== id; });
