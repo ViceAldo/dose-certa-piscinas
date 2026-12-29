@@ -108,3 +108,5 @@ html { scroll-behavior: smooth; }
 .test-illu.strip i:nth-child(3){background:#22c55e}.test-illu.strip i:nth-child(4){background:#38bdf8}
 .test-illu.scale i{display:block;width:52px;height:56px;border:2px solid #0369a1;border-radius:8px;background:linear-gradient(90deg,#dc2626,#f97316,#eab308,#22c55e,#0284c7)}
 @media(max-width:640px){.test-grid{grid-template-columns:1fr 1fr 1fr;gap:6px}.test-card{padding:10px 4px}}
+
+section[id], #campos, #result { scroll-margin-top: 14px; }
