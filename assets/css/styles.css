@@ -221,3 +221,5 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 #clients-tabs{margin:14px 0}
 #clients-tabs a{color:#075985;background:#e0f2fe;border:1px solid #bae6fd;flex:1;text-align:center}
 #clients-tabs a:hover{background:#bae6fd}
+
+#clients-tabs a{white-space:nowrap;font-size:.92rem;padding:10px 6px;border-radius:14px}
