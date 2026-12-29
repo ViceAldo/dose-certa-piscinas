@@ -111,12 +111,12 @@ async function loadHistory() {
         <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
-        <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="ghost" data-export-one="${t.id}">📄 Exportar</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
+        <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="ghost" data-export-one="${t.id}">📄 Relatório</button> <button class="ghost" data-export-csv-one="${t.id}">📊 CSV</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
       </div>`).join('')}`).join('') + '</div>';
   const all = [...byMonth.values()].flat();
   renderMetrics($('history-tools'), all, 'Minha piscina');
   box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
-    if (e.target.closest('.history-del') || e.target.closest('.export-check') || e.target.closest('[data-edit-test]')) return;
+    if (e.target.closest('button') || e.target.closest('.export-check') || e.target.closest('label')) return;
     const t = all.find((x) => x.id === el.dataset.load);
     if (t) loadIntoCalculator(t);
   }));
@@ -131,6 +131,11 @@ async function loadHistory() {
     e.stopPropagation();
     const t = all.find((x) => x.id === btn.dataset.exportOne);
     if (t) exportReport('Minha piscina', [t]);
+  }));
+  box.querySelectorAll('[data-export-csv-one]').forEach((btn) => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = all.find((x) => x.id === btn.dataset.exportCsvOne);
+    if (t) exportCSV('Minha piscina', [t]);
   }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
     if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
@@ -284,7 +289,7 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : '<div class="records-wrap" hidden style="display:none">' + snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="ghost" data-export-one-visit="${d.id}">📄 Exportar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join('') + '</div>');
+      : '<div class="records-wrap" hidden style="display:none">' + snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="ghost" data-export-one-visit="${d.id}">📄 Relatório</button> <button class="ghost" data-export-csv-one-visit="${d.id}">📊 CSV</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join('') + '</div>');
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-edit-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -299,6 +304,11 @@ async function clientAction(act, id) {
       const v = visits.find((x) => x.id === btn.dataset.exportOneVisit);
       if (v) exportReport(c.name, [v]);
     }));
+    $('client-detail').querySelectorAll('[data-export-csv-one-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const v = visits.find((x) => x.id === btn.dataset.exportCsvOneVisit);
+      if (v) exportCSV(c.name, [v]);
+    }));
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
@@ -306,7 +316,7 @@ async function clientAction(act, id) {
       clientAction('hist', id);
     }));
     $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', (e) => {
-      if (e.target.closest('[data-del-visit]') || e.target.closest('.export-check') || e.target.closest('[data-edit-visit]')) return;
+      if (e.target.closest('button') || e.target.closest('.export-check') || e.target.closest('label')) return;
       const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
       if (v) loadIntoCalculator({ ...v, volume: c.volume });
     }));
