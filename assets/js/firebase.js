@@ -190,6 +190,7 @@ async function loadClients() {
   $('clients-status').textContent = '';
   const snap = await getDocs(collection(db, 'users', user.uid, 'clients'));
   clients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  renderEarnings();
   $('save-target').innerHTML = '<option value="">🏊 Meu histórico (minha piscina)</option>' +
     clients.map((c) => `<option value="${c.id}">👥 Cliente: ${esc(c.name)}</option>`).join('');
   $('drain-target').innerHTML = '<option value="">🏊 Minha piscina / volume da calculadora</option>' +
@@ -680,3 +681,19 @@ function renderUsedFields() {
     doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g"></label>`).join('');
 }
 document.getElementById('calculate').addEventListener('click', () => setTimeout(renderUsedFields, 50));
+
+async function renderEarnings() {
+  const box = $('earnings'); if (!box || !user) return;
+  const monthly = clients.reduce((s,c)=>s+(Number(c.monthlyPrice)||0),0);
+  const now = new Date(); let monthTotal = 0, visitsCount = 0;
+  for (const c of clients) {
+    const snap = await getDocs(collection(db,'users',user.uid,'clients',c.id,'visits'));
+    snap.docs.forEach((d)=>{ const v=d.data(); const dt=v.date?new Date(v.date):null;
+      if (dt && dt.getMonth()===now.getMonth() && dt.getFullYear()===now.getFullYear()) { monthTotal += Number(v.price)||0; visitsCount++; } });
+  }
+  const brl = (v)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  box.innerHTML = `<h3>💰 Meus ganhos</h3>
+    <p>Mensalidades dos clientes: <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''})</p>
+    <p>Cobrado nas visitas deste mês: <strong>${brl(monthTotal)}</strong> em ${visitsCount} visita${visitsCount!==1?'s':''} registrada${visitsCount!==1?'s':''}</p>
+    <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita.</p>`;
+}
