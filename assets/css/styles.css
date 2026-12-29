@@ -175,3 +175,7 @@ section[id], #campos, #result { scroll-margin-top: 14px; }
 .side-menu{z-index:100;background:#fff}
 .pool-screen{z-index:80}
 .side-menu[hidden],.menu-overlay[hidden],.pool-screen[hidden]{display:none!important}
+
+.wa-menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px;background:#f0fdf4;border:1.5px dashed #86efac;border-radius:12px}
+.wa-menu[hidden]{display:none!important}
+.wa-menu button{border:1.5px solid #86efac;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}

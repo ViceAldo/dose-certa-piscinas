@@ -187,8 +187,14 @@ async function loadClients() {
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
         <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
-        ${c.phone ? `<button data-act="wa-caminho" data-id="${c.id}">🚗 A caminho</button><button data-act="wa-lembrete" data-id="${c.id}">⏰ Lembrete</button><button data-act="wa-feita" data-id="${c.id}">✅ Manutenção feita</button><button data-act="wa-outra" data-id="${c.id}">💬 Outra mensagem</button>` : ''}
+        ${c.phone ? `<button data-act="wa-menu" data-id="${c.id}">💬 WhatsApp ▾</button>` : ''}
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
+      </div>
+      <div class="wa-menu" id="wa-menu-${c.id}" hidden>
+        <button data-act="wa-caminho" data-id="${c.id}">🚗 Estou a caminho</button>
+        <button data-act="wa-lembrete" data-id="${c.id}">⏰ Lembrete da visita</button>
+        <button data-act="wa-feita" data-id="${c.id}">✅ Manutenção feita</button>
+        <button data-act="wa-outra" data-id="${c.id}">✏️ Outra mensagem</button>
       </div>
     </div>`).join('');
   box.querySelectorAll('button[data-act]').forEach((btn) => btn.addEventListener('click', () => clientAction(btn.dataset.act, btn.dataset.id)));
@@ -241,6 +247,11 @@ async function clientAction(act, id) {
     $('show-client-form').textContent = '✕ Fechar cadastro';
     $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
     $('client-form').scrollIntoView({ behavior: 'smooth' });
+  }
+  if (act === 'wa-menu') {
+    const menu = $(`wa-menu-${id}`);
+    menu.hidden = !menu.hidden;
+    return;
   }
   if (act.startsWith('wa-')) {
     const kind = act.slice(3);
