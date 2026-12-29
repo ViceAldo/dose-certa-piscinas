@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=3" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -14,6 +14,11 @@
       <p class="badge">Guia + calculadora • fórmulas conferidas</p>
       <h1>🏊 Dose Certa Piscinas</h1>
       <p class="subtitle">Digite o volume e o resultado do teste. O site devolve a receita na <strong>ordem certa</strong>, com a dose de cada produto e o tempo de espera.</p>
+      <div class="how">
+        <div><span>🧪</span><strong>1. Faça o teste</strong><small>pH, alcalinidade e cloro</small></div>
+        <div><span>⌨️</span><strong>2. Digite aqui</strong><small>volume + números do teste</small></div>
+        <div><span>🧾</span><strong>3. Siga a receita</strong><small>na ordem, um produto por vez</small></div>
+      </div>
       <nav class="tabs">
         <a href="#calculadora">Calculadora</a>
         <a href="#faixas">Faixas ideais</a>
@@ -27,6 +32,7 @@
   <main class="wrap">
     <section id="calculadora" class="card">
       <h2>1. Sua piscina e o teste da água</h2>
+      <p class="note">Os números que já estão nos campos são <strong>só um exemplo</strong>. Troque pelos da sua piscina e do seu teste — a receita atualiza sozinha.</p>
       <div class="grid">
         <label>Volume da piscina (litros)
           <input id="volume" type="number" min="0" step="100" value="30000" inputmode="numeric" />
@@ -48,27 +54,28 @@
         <label class="shape-field" hidden>Profundidade média (m)
           <input id="dimC" type="number" min="0" step="0.1" placeholder="1,4" inputmode="decimal" />
         </label>
-        <label>Aparência da água
-          <select id="appearance">
-            <option value="clear">Cristalina (vê o fundo)</option>
-            <option value="cloudy">Leitosa / turva</option>
-            <option value="green-light">Verde clara</option>
-            <option value="green-dark">Verde escura / barrenta</option>
-          </select>
-        </label>
-        <label>pH do teste
+        <div class="wide"><span class="field-label">Como a água está? Toque na mais parecida</span>
+          <div class="appearance-picker" role="group" aria-label="Aparência da água">
+            <button type="button" class="appearance-btn selected" data-value="clear"><span class="water clear"></span>Cristalina<small>vê o fundo</small></button>
+            <button type="button" class="appearance-btn" data-value="cloudy"><span class="water cloudy"></span>Leitosa<small>turva, esbranquiçada</small></button>
+            <button type="button" class="appearance-btn" data-value="green-light"><span class="water green-light"></span>Verde clara<small>começando a esverdear</small></button>
+            <button type="button" class="appearance-btn" data-value="green-dark"><span class="water green-dark"></span>Verde escura<small>barrenta, não vê o fundo</small></button>
+          </div>
+          <input type="hidden" id="appearance" value="clear" />
+        </div>
+        <label>pH do teste <small class="hint">ideal: 7,2 a 7,6</small>
           <input id="ph" type="number" min="0" max="14" step="0.1" value="7.4" inputmode="decimal" />
         </label>
-        <label>Alcalinidade total (ppm)
+        <label>Alcalinidade total (ppm) <small class="hint">ideal: 80 a 120</small>
           <input id="alkalinity" type="number" min="0" step="1" value="60" inputmode="numeric" />
         </label>
-        <label>Cloro livre (ppm)
+        <label>Cloro livre (ppm) <small class="hint">ideal: 1 a 3</small>
           <input id="chlorine" type="number" min="0" step="0.1" value="0.5" inputmode="decimal" />
         </label>
-        <label>Ácido cianúrico (ppm, se souber)
+        <label>Ácido cianúrico (ppm) <small class="hint">se o seu teste mede; se não, deixe vazio</small>
           <input id="cya" type="number" min="0" step="1" placeholder="opcional" inputmode="numeric" />
         </label>
-        <label>Seu cloro granulado
+        <label class="wide">Seu cloro granulado <small class="hint">olhe a % escrita no balde do seu cloro</small>
           <select id="chlorineType">
             <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
             <option value="56">Dicloro 56% (estabilizado)</option>
@@ -77,7 +84,19 @@
           </select>
         </label>
       </div>
-      <button id="calculate" class="primary">Calcular a receita</button>
+      <details class="glossary">
+        <summary>🤔 Não sabe o que é ppm, alcalinidade, barrilha…? Toque aqui</summary>
+        <ul>
+          <li><strong>ppm</strong> é só a unidade do teste, tipo “graus” do termômetro. Você só copia o número.</li>
+          <li><strong>Alcalinidade</strong> é a “âncora” do pH: se ela tá baixa, o pH fica pulando. Sobe com <strong>bicarbonato de sódio</strong>.</li>
+          <li><strong>pH</strong> diz se a água tá ácida (baixo, arde o olho) ou alcalina (alto, turva). Sobe com <strong>barrilha</strong>, baixa com <strong>redutor de pH</strong>.</li>
+          <li><strong>Cloro livre</strong> é o cloro que tá trabalhando contra bactéria e alga.</li>
+          <li><strong>Ácido cianúrico</strong> é o “protetor solar” do cloro. Pouco, o sol come o cloro; demais, ele trava o cloro.</li>
+          <li><strong>Decantar</strong> é fazer a sujeira afundar pra aspirar pelo fundo, jogando essa água fora (drenando).</li>
+          <li><strong>Retrolavar</strong> é lavar o filtro ao contrário pra tirar a sujeira presa nele.</li>
+        </ul>
+      </details>
+      <button id="calculate" class="primary">Ver a receita 👇</button>
       <p class="note">⚠️ Doses são estimativas a partir das fórmulas conferidas. <strong>O rótulo do seu produto prevalece.</strong> Aplique um produto de cada vez, com a bomba circulando, e reteste antes de completar a dose.</p>
       <div id="result" aria-live="polite"></div>
     </section>
@@ -134,7 +153,7 @@
         <li><strong>Cianúrico para diluir:</strong> drenar (1 − alvo ÷ atual) × 100% da água</li>
         <li><strong>pH:</strong> não existe dose fixa — depende da alcalinidade. O site mostra faixa e manda fracionar.</li>
       </ul>
-      <p class="note">Conferência completa, correções ao guia original e fontes em <a href="docs/FORMULAS.md">docs/FORMULAS.md</a>.</p>
+      <p class="note">Conferência completa, correções ao guia original e fontes em <a href="https://github.com/ViceAldo/dose-certa-piscinas/blob/main/docs/FORMULAS.md">conferência completa das fórmulas</a>.</p>
     </section>
 
     <section class="card danger">
@@ -153,6 +172,6 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=3"></script>
+  <script type="module" src="assets/js/app.js?v=4"></script>
 </body>
 </html>

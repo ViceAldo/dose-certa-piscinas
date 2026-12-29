@@ -39,7 +39,7 @@ function step(title, dose, detail, wait) {
     <div>${detail}</div>${wait ? `<div class="wait">⏳ ${wait}</div>` : ''}</div>`;
 }
 
-function calculate() {
+function calculate(scroll = false) {
   const volume = num('volume');
   const appearance = $('appearance').value;
   const ph = num('ph'), ta = num('alkalinity'), fc = num('chlorine');
@@ -48,6 +48,7 @@ function calculate() {
   const out = $('result');
   if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
 
+  if (ph && (ph < 6 || ph > 8.6)) alerts.push('<div class="alert warn"><strong>Confira o teste de pH:</strong> esse valor é bem incomum. Refaça o teste antes de aplicar produto.</div>');
   const green = appearance.startsWith('green');
   const darkGreen = appearance === 'green-dark';
   const cloudy = appearance === 'cloudy';
@@ -83,41 +84,43 @@ function calculate() {
       'Circular 1–2h e retestar');
     return step('pH OK', '', `${String(ph).replace('.', ',')} está no alvo.`, '');
   };
-  const chlorineStep = (target, label) => step(label,
+  const chlorineStep = (target, label) => fc >= target
+    ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) já está no alvo de ~${target} ppm ou acima. Não jogue mais cloro; reteste amanhã.`, '')
+    : step(label,
     formatAmount(chlorineProductGrams(volume, fc, target, conc)),
     `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
     target >= 10 ? 'Sem banhistas; retestar no dia seguinte e só usar com cloro < 5 ppm' : 'Circular 1–2h; retestar antes do banho');
 
   if (green) {
-    steps.push(step('1. Limpeza física e escovação', '', 'Peneire, escove paredes e fundo. Alga grudada na parede não morre só com produto.', ''));
+    steps.push(step('Limpeza física e escovação', '', 'Peneire, escove paredes e fundo. Alga grudada na parede não morre só com produto.', ''));
     steps.push(phStep(7.1));
-    steps.push(chlorineStep(darkGreen ? 20 : 10, '2. Supercloração (matar as algas)'));
-    steps.push(step('3. Algicida de choque sem cobre',
+    steps.push(chlorineStep(darkGreen ? 20 : 10, 'Supercloração (matar as algas)'));
+    steps.push(step('Algicida de choque sem cobre',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.max), 'mL')}`,
       'Faixa de referência — a dose de choque varia muito por marca, vale o rótulo. Respeite o intervalo do cloro indicado na embalagem (costuma ser 8–12h).',
       'Esperar o intervalo do rótulo após o cloro'));
-    steps.push(step('4. Decantar a sujeira morta',
+    steps.push(step('Decantar a sujeira morta',
       `Clarificante ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierDecantMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierDecantMl.max), 'mL')} OU sulfato ${formatAmount(doseByVolume(volume, LABEL_DOSES.aluminumSulfateG))} + barrilha ${formatAmount(doseByVolume(volume, LABEL_DOSES.sodaAshWithSulfateG))}`,
       'Com sulfato: pH entre 7,2–7,8 antes, baldes separados, bomba desligada na aplicação. Não mire pH 8,2 sem o rótulo mandar.',
       'Repouso 6–12h, sem ninguém na água'));
-    steps.push(step('5. Aspirar drenando e completar a água', '', 'Válvula em DRENAR, aspire o fundo devagar e reponha a água. Retrolave o filtro depois.', ''));
-    steps.push(step('6. Fechar a química (alcalinidade por último)', '', 'Agora sim, com água limpa:', ''));
+    steps.push(step('Aspirar drenando e completar a água', '', 'Válvula em DRENAR, aspire o fundo devagar e reponha a água. Retrolave o filtro depois.', ''));
+    steps.push(step('Fechar a química (alcalinidade por último)', '', 'Agora sim, com água limpa:', ''));
     steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
   } else if (cloudy) {
-    steps.push(step('1. Retrolavar o filtro', '', 'RETROLAVAR 2–3 min até o visor clarear, PRÉ-FILTRAR 30s, voltar para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
+    steps.push(step('Retrolavar o filtro', '', 'RETROLAVAR 2–3 min até o visor clarear, PRÉ-FILTRAR 30s, voltar para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
     steps.push(alkalinityStep(), phStep(7.4));
-    steps.push(step('2. Clarificante para água turva',
+    steps.push(step('Clarificante para água turva',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.max), 'mL')}`,
       'Dilua em balde e distribua. Para decantar, alguns rótulos pedem dose maior — confira a embalagem.',
       'Recircular 1–2h, repouso 6–12h e aspirar drenando'));
-    steps.push(chlorineStep(2.5, '3. Cloro de manutenção'));
+    steps.push(chlorineStep(2.5, 'Cloro de manutenção'));
   } else {
-    steps.push(step('1. Limpeza física', '', 'Peneirar, limpar bordas com limpa-bordas neutro, escovar e aspirar em FILTRAR.', ''));
-    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, '2. Cloro de manutenção'));
-    steps.push(step('3. Algicida de manutenção (semanal)',
+    steps.push(step('Limpeza física', '', 'Peneirar, limpar bordas com limpa-bordas neutro, escovar e aspirar em FILTRAR.', ''));
+    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
+    steps.push(step('Algicida de manutenção (semanal)',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.max), 'mL')}`,
       'Preferir livre de cobre. Respeite o intervalo do cloro do rótulo (8–12h).', ''));
-    steps.push(step('4. Clarificante de manutenção',
+    steps.push(step('Clarificante de manutenção',
       formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierMaintenanceMl), 'mL'),
       'Dose leve semanal como auxiliar de filtração.', 'Filtrar 6–8h'));
   }
@@ -141,8 +144,21 @@ function calculate() {
     try { await navigator.clipboard.writeText(text); $('copyRecipe').textContent = '✅ Copiado!'; }
     catch { $('copyRecipe').textContent = 'Selecione e copie o texto acima'; }
   });
-  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-$('calculate').addEventListener('click', calculate);
+$('calculate').addEventListener('click', () => calculate(true));
+// Receita atualiza sozinha ao digitar, sem pular a tela.
+document.querySelectorAll('#calculadora input, #calculadora select').forEach((el) => {
+  el.addEventListener('input', () => calculate());
+  el.addEventListener('change', () => calculate());
+});
+// Botões visuais da aparência da água.
+document.querySelectorAll('.appearance-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.appearance-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+    $('appearance').value = btn.dataset.value;
+    calculate();
+  });
+});
 calculate();
