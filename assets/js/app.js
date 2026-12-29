@@ -144,11 +144,11 @@ function calculate(scroll = false) {
     <h3>🧾 Receita para ${volume.toLocaleString('pt-BR')} litros</h3>
     <div class="status">${status}</div>
     ${alerts.join('')}${steps.join('')}
-    <button class="copy" id="copyRecipe">📋 Copiar receita (WhatsApp)</button>
+    <button class="copy" id="copyRecipe">📋 Copiar receita</button>
   </div>`;
 
   $('copyRecipe').addEventListener('click', async () => {
-    const text = out.innerText.replace('📋 Copiar receita (WhatsApp)', '').trim();
+    const text = out.innerText.replace('📋 Copiar receita', '').trim();
     try { await navigator.clipboard.writeText(text); $('copyRecipe').textContent = '✅ Copiado!'; }
     catch { $('copyRecipe').textContent = 'Selecione e copie o texto acima'; }
   });
