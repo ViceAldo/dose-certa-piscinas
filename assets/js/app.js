@@ -47,7 +47,8 @@ function calculate(scroll = false) {
   const ph = num('ph'), ta = num('alkalinity'), fc = num('chlorine');
   const cya = $('cya').value === '' ? null : num('cya');
   const hardness = $('hardness').value === '' ? null : num('hardness');
-  const conc = num('chlorineType');
+  const conc = num('chlorineType') <= 12 ? (num('liquidPct') || 11) : num('chlorineType');
+  $('liquid-pct-wrap').hidden = num('chlorineType') > 12;
   const out = $('result');
   if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
 
