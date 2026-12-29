@@ -511,13 +511,19 @@ function metricsHTML(tests) {
     <h3>📊 Métricas (${rows.length} registro${rows.length>1?'s':''})</h3><p class="note">A tabelinha de cima é a <strong>média</strong> de todos os registros: soma tudo e divide pela quantidade. Com 1 registro só, a média é ele mesmo. O gráfico mostra como pH e cloro foram mudando visita a visita.</p>
     <div class="table-wrap"><table><thead><tr><th>Média</th><th>pH</th><th>Alcalinidade</th><th>Cloro</th><th>Cianúrico</th><th>Dureza</th></tr></thead>
     <tbody><tr><td>Valor</td><td>${fmt(avg('ph'),2)}</td><td>${fmt(avg('alkalinity'),0)} ppm</td><td>${fmt(avg('chlorine'),2)} ppm</td><td>${fmt(avg('cya'),0)} ppm</td><td>${fmt(avg('hardness'),0)} ppm</td></tr></tbody></table></div>
-    <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico de pH e cloro ao longo do tempo">
+    <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico das métricas ao longo do tempo">
       <polyline points="${pts('ph',6.5,8.5)}" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+      ${pts('ph',6.5,8.5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#0284c7"/>`;}).join('')}
+      <polyline points="${pts('alkalinity',0,200)}" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+      ${pts('alkalinity',0,200).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#9333ea"/>`;}).join('')}
       <polyline points="${pts('chlorine',0,5)}" fill="none" stroke="#16a34a" stroke-width="2.5"/>
-      ${pts('ph',6.5,8.5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#0284c7"/>`;}).join('')}
-      ${pts('chlorine',0,5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#16a34a"/>`;}).join('')}
+      ${pts('chlorine',0,5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#16a34a"/>`;}).join('')}
+      <polyline points="${pts('cya',0,100)}" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+      ${pts('cya',0,100).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#ea580c"/>`;}).join('')}
+      <polyline points="${pts('hardness',0,600)}" fill="none" stroke="#db2777" stroke-width="2.5"/>
+      ${pts('hardness',0,600).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#db2777"/>`;}).join('')}
     </svg>
-    <p class="note">🔵 pH ao longo do tempo · 🟢 Cloro livre ao longo do tempo</p>
+    <p class="note"><span style="color:#0284c7">●</span> pH · <span style="color:#9333ea">●</span> Alcalinidade · <span style="color:#16a34a">●</span> Cloro · <span style="color:#ea580c">●</span> Cianúrico · <span style="color:#db2777">●</span> Dureza — cada linha na sua escala, pra comparar a evolução visita a visita.</p>
     <div class="table-wrap"><table><thead><tr><th>Data</th><th>Água</th><th>pH</th><th>Alcal.</th><th>Cloro</th><th>Cianúr.</th><th>Dureza</th><th>Valor</th></tr></thead><tbody>
     ${rows.map(t=>`<tr><td>${String(t.date).split('-').reverse().join('/')}</td><td>${APPEARANCE[t.appearance]||t.appearance||''}</td><td>${String(t.ph??'').replace('.',',')}</td><td>${t.alkalinity??''}</td><td>${String(t.chlorine??'').replace('.',',')}</td><td>${t.cya??'—'}</td><td>${t.hardness??'—'}</td><td>${t.price?'R$ '+Number(t.price).toFixed(2).replace('.',','):'—'}</td></tr>`).join('')}
     </tbody></table></div></div>`;
