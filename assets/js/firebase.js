@@ -228,6 +228,8 @@ $('add-client-btn').addEventListener('click', async () => {
   ['client-name','client-phone','client-address','client-volume','client-price','client-note'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
   $('clients-status').textContent = `✅ Cliente ${name} cadastrado!`;
+  $('client-form').hidden = true;
+  $('show-client-form').textContent = '➕ Adicionar novo cliente';
   loadClients();
 });
 
@@ -260,4 +262,11 @@ $('save-pool-btn').addEventListener('click', async () => {
   $('volume').dispatchEvent(new Event('input'));
   renderPoolData(data);
   $('pool-status').textContent = '✅ Piscina salva! A calculadora já está com esses dados.';
+});
+
+$('show-client-form').addEventListener('click', () => {
+  const form = $('client-form');
+  form.hidden = !form.hidden;
+  $('show-client-form').textContent = form.hidden ? '➕ Adicionar novo cliente' : '✕ Fechar cadastro';
+  if (!form.hidden) $('client-name').focus();
 });
