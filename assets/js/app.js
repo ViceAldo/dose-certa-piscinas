@@ -36,12 +36,15 @@ function updateVolumeFromShape() {
 function chip(label, value, ok, mid = false) {
   return `<span class="chip ${ok ? 'ok' : mid ? 'mid' : 'bad'}">${label}: ${value}</span>`;
 }
+window.__recipeDoses = [];
 function step(title, dose, detail, wait) {
+  if (dose && !dose.includes('Não precisa')) window.__recipeDoses.push({ title, dose });
   return `<div class="step"><strong>${title}</strong>${dose ? `<div class="dose">${dose}</div>` : ''}
     <div>${detail}</div>${wait ? `<div class="wait">⏳ ${wait}</div>` : ''}</div>`;
 }
 
 function calculate(scroll = false) {
+  window.__recipeDoses = [];
   const volume = num('volume');
   const appearance = $('appearance').value;
   const ph = num('ph'), ta = num('alkalinity'), fc = num('chlorine');

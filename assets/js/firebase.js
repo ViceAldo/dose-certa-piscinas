@@ -63,7 +63,7 @@ async function saveTest() {
     hardness: $('hardness').value === '' ? null : num('hardness'),
     chlorineType: num('chlorineType'),
     recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
-    used: $('save-used').value.trim(), note: $('save-note').value.trim(), price: num('save-price') || null,
+    used: [...document.querySelectorAll('.used-input')].filter(i=>i.value.trim()).map(i=>`${i.dataset.title}: indicado ${i.dataset.dose}, usado ${i.value.trim()}`).join('; '), note: $('save-note').value.trim(), price: num('save-price') || null,
   };
   const target = $('save-target').value;
   if (target) {
@@ -240,7 +240,7 @@ async function clientAction(act, id) {
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
       recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
-      used: $('save-used').value.trim(), note: $('save-note').value.trim(), price: num('save-price') || null,
+      used: [...document.querySelectorAll('.used-input')].filter(i=>i.value.trim()).map(i=>`${i.dataset.title}: indicado ${i.dataset.dose}, usado ${i.value.trim()}`).join('; '), note: $('save-note').value.trim(), price: num('save-price') || null,
     });
     $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
   }
@@ -382,7 +382,7 @@ function loadIntoCalculator(t) {
   $('ph').value = t.ph ?? ''; $('alkalinity').value = t.alkalinity ?? ''; $('chlorine').value = t.chlorine ?? '';
   $('cya').value = t.cya ?? ''; $('hardness').value = t.hardness ?? '';
   if (t.chlorineType) $('chlorineType').value = String(t.chlorineType);
-  $('save-used').value = t.used || ''; $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
+  $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
   closePoolScreen();
   $('clientes').hidden = true; document.body.style.overflow = '';
   $('volume').dispatchEvent(new Event('input'));
@@ -672,3 +672,11 @@ document.querySelector('.menu-links a[href="#calculadora"]').addEventListener('c
   document.body.style.overflow = '';
   $('calculadora').scrollIntoView({ behavior: 'smooth' });
 });
+
+function renderUsedFields() {
+  const box = $('used-fields'); if (!box) return;
+  const doses = window.__recipeDoses || [];
+  box.innerHTML = '<p class="note">🧪 <strong>O que você realmente usou</strong> (opcional): anote quanto pôs de cada item — pode ser diferente do indicado.</p>' +
+    doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g"></label>`).join('');
+}
+document.getElementById('calculate').addEventListener('click', () => setTimeout(renderUsedFields, 50));
