@@ -181,7 +181,7 @@ async function loadClients() {
   if (!clients.length) { box.innerHTML = '<p class="note">Nenhum cliente ainda. Cadastre o primeiro acima.</p>'; return; }
   box.innerHTML = clients.map((c) => `
     <div class="client-item">
-      <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}` : ''}
+      <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}${c.time ? ` às ${esc(c.time)}` : ''}` : ''}
       <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[c.shape]}` : ''}${c.chlorineType ? ` · cloro ${c.chlorineType}%` : ''}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
@@ -238,7 +238,7 @@ async function clientAction(act, id) {
     $('client-name').value = c.name || ''; $('client-phone').value = c.phone || '';
     $('client-address').value = c.address || ''; $('client-volume').value = c.volume || '';
     $('client-price').value = c.price || ''; $('client-note').value = c.note || '';
-    $('client-day').value = c.day || '';
+    $('client-day').value = c.day || ''; $('client-time').value = c.time || '';
     if (c.chlorineType) $('client-chlorine').value = String(c.chlorineType);
     if (c.shape) selectClientShape(c.shape);
     $('client-dimA').value = c.dimA || ''; $('client-dimB').value = c.dimB || ''; $('client-dimC').value = c.dimC || '';
@@ -258,6 +258,7 @@ async function clientAction(act, id) {
     const tpl = templates[kind] || DEFAULT_TEMPLATES[kind];
     const msg = tpl.replaceAll('{cliente}', c.name)
       .replaceAll('{dia}', c.day || 'combinado')
+      .replaceAll('{horario}', c.time || 'horário combinado')
       .replaceAll('{receita}', $('result').innerText.replace('📋 Copiar receita', '').trim());
     window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   }
@@ -273,7 +274,7 @@ $('add-client-btn').addEventListener('click', async () => {
   if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
   const data = {
     name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
-    volume: num('client-volume') || null, day: $('client-day').value,
+    volume: num('client-volume') || null, day: $('client-day').value, time: $('client-time').value || '',
     price: num('client-price') || null, note: $('client-note').value.trim(),
     chlorineType: num('client-chlorine'), shape: clientShape, dimA: num('client-dimA') || null, dimB: num('client-dimB') || null, dimC: num('client-dimC') || null,
   };
@@ -284,7 +285,7 @@ $('add-client-btn').addEventListener('click', async () => {
   } else {
     await addDoc(collection(db, 'users', user.uid, 'clients'), { ...data, createdAt: serverTimestamp() });
   }
-  ['client-name','client-phone','client-address','client-volume','client-price','client-note'].forEach((i) => { $(i).value = ''; });
+  ['client-name','client-phone','client-address','client-volume','client-price','client-note','client-time'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
   $('clients-status').textContent = `✅ Cliente ${name} salvo!`;
   $('client-form').hidden = true;
@@ -393,8 +394,8 @@ document.querySelectorAll('.client-shape-btn').forEach((btn) => btn.addEventList
 ['client-dimA','client-dimB','client-dimC'].forEach((id) => $(id).addEventListener('input', calcClientVolume));
 
 const DEFAULT_TEMPLATES = {
-  caminho: 'Olá {cliente}! Estou a caminho para cuidar da sua piscina. Chego em breve! 🏊',
-  lembrete: 'Olá {cliente}! Passando para lembrar que {dia} é dia da manutenção da sua piscina. Qualquer mudança, me avise por aqui. 👍',
+  caminho: 'Olá {cliente}! Estou a caminho para cuidar da sua piscina (visita das {horario}). Chego em breve! 🏊',
+  lembrete: 'Olá {cliente}! Passando para lembrar que {dia} às {horario} é a manutenção da sua piscina. Qualquer mudança, me avise por aqui. 👍',
   feita: 'Olá {cliente}! Manutenção da piscina feita hoje ✅ Segue o relatório:\n\n{receita}',
   outra: 'Olá {cliente}! Tudo bem?',
 };

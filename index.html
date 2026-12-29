@@ -232,6 +232,7 @@
           <label>Dia da visita
             <select id="client-day"><option value="">Sem dia fixo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select>
           </label>
+          <label>Horário da visita<input id="client-time" type="time"></label>
         </div>
         <p class="note"><strong>Não sabe o volume da piscina do cliente?</strong> Toque no formato e digite as medidas:</p>
         <div class="shape-picker">
@@ -250,7 +251,7 @@
         </div>
         <details class="glossary" id="templates-box">
           <summary>💬 Minhas mensagens prontas de WhatsApp</summary>
-          <p class="note">Escreva do seu jeito. Use <strong>{cliente}</strong> para o nome dele, <strong>{dia}</strong> para o dia da visita e <strong>{receita}</strong> para o relatório do teste. Fica salvo na sua conta.</p>
+          <p class="note">Escreva do seu jeito. Use <strong>{cliente}</strong> para o nome dele, <strong>{dia}</strong> para o dia da visita, <strong>{horario}</strong> para o horário e <strong>{receita}</strong> para o relatório do teste. Fica salvo na sua conta.</p>
           <label>🚗 Estou a caminho<textarea id="tpl-caminho" rows="2"></textarea></label>
           <label>⏰ Lembrete da visita<textarea id="tpl-lembrete" rows="2"></textarea></label>
           <label>✅ Manutenção feita (relatório)<textarea id="tpl-feita" rows="3"></textarea></label>
@@ -409,6 +410,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=10"></script>
-  <script type="module" src="assets/js/firebase.js?v=24"></script>
+  <script type="module" src="assets/js/firebase.js?v=25"></script>
 </body>
 </html>
