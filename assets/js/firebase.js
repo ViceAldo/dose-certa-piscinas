@@ -96,7 +96,9 @@ async function loadHistory() {
 
 onAuthStateChanged(auth, async (u) => {
   user = u;
-  $('account-btn').textContent = u ? `👤 ${(u.displayName || u.email).split(' ')[0]} · Sair` : '👤 Entrar na sua conta';
+  $('menu-user-name').textContent = u ? (u.displayName || 'Minha conta') : 'Você não entrou ainda';
+  $('menu-user-email').textContent = u ? u.email : 'Entre para salvar sua piscina e seu histórico';
+  $('menu-account-btn').textContent = u ? 'Sair da conta' : 'Entrar com Google';
   $('login-btn').hidden = !!u;
   $('account-box').hidden = !u;
   if (u) {
@@ -116,8 +118,14 @@ $('save-test-btn').addEventListener('click', async () => {
   catch (e) { setStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
 });
 
-$('account-btn').addEventListener('click', async () => {
+$('menu-account-btn').addEventListener('click', async () => {
   if (user) { await signOut(auth); return; }
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) { setStatus('O login não foi concluído. Toque de novo para tentar.'); }
 });
+
+const toggleMenu = (open) => { $('side-menu').hidden = !open; $('menu-overlay').hidden = !open; };
+$('menu-btn').addEventListener('click', () => toggleMenu(true));
+$('menu-close').addEventListener('click', () => toggleMenu(false));
+$('menu-overlay').addEventListener('click', () => toggleMenu(false));
+document.querySelectorAll('.menu-links a').forEach((a) => a.addEventListener('click', () => toggleMenu(false)));

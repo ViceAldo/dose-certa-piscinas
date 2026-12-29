@@ -124,3 +124,14 @@ section[id], #campos, #result { scroll-margin-top: 14px; }
 
 .account-btn{max-width:100%;font-size:.92rem;padding:8px 14px;text-align:left}
 @media(max-width:640px){.hero-top{flex-direction:column}.account-btn{align-self:flex-start}}
+
+.menu-btn{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;width:48px;height:48px;font-size:1.4rem;cursor:pointer;flex:none}
+.menu-overlay{position:fixed;inset:0;background:rgba(8,47,73,.55);z-index:40}
+.side-menu{position:fixed;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#fff;color:var(--ink);z-index:50;padding:20px;box-shadow:-8px 0 30px rgba(0,0,0,.25);overflow-y:auto}
+.menu-close{position:absolute;top:12px;right:12px;border:0;background:#e2e8f0;border-radius:999px;width:36px;height:36px;font-size:1rem;cursor:pointer}
+.menu-account{display:grid;gap:2px;padding:14px 44px 16px 0;border-bottom:1px solid #e2e8f0;margin-bottom:14px}
+.menu-avatar{font-size:2rem}
+.menu-account span{color:var(--muted);font-size:.88rem;word-break:break-all}
+.menu-links{display:grid;gap:6px;margin-bottom:18px}
+.menu-links a{display:block;padding:12px;border-radius:12px;background:#f1f8fc;color:var(--ink);text-decoration:none;font-weight:600}
+.menu-links small{color:var(--muted);font-weight:400}

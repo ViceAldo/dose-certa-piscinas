@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=15" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=16" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -13,8 +13,25 @@
     <div class="wrap">
       <div class="hero-top">
         <h1>🏊 Dose Certa Piscinas</h1>
-        <button id="account-btn" class="account-btn">👤 Entrar na sua conta</button>
+        <button id="menu-btn" class="menu-btn" aria-label="Abrir menu">☰</button>
       </div>
+      <div id="menu-overlay" class="menu-overlay" hidden></div>
+      <aside id="side-menu" class="side-menu" hidden>
+        <button id="menu-close" class="menu-close" aria-label="Fechar menu">✕</button>
+        <div class="menu-account">
+          <div class="menu-avatar">👤</div>
+          <strong id="menu-user-name">Você não entrou ainda</strong>
+          <span id="menu-user-email">Entre para salvar sua piscina e seu histórico</span>
+        </div>
+        <nav class="menu-links">
+          <a href="#calculadora">🧪 Calculadora</a>
+          <a href="#historico">📒 Minha piscina e histórico</a>
+          <a href="#historico">👥 Meus clientes <small>(profissional, em breve)</small></a>
+          <a href="#duvidas">❓ Dúvidas de iniciante</a>
+          <a href="ebook/">📖 Guia em PDF</a>
+        </nav>
+        <button id="menu-account-btn" class="primary">Entrar com Google</button>
+      </aside>
       <p class="subtitle">Digite o volume e o resultado do teste. O site devolve a receita na <strong>ordem certa</strong>, com a dose de cada produto e o tempo de espera.</p>
       <div class="how">
         <a href="#calculadora"><span>🧪</span><strong>1. Faça o teste ↓</strong><small>pH, alcalinidade e cloro</small></a>
@@ -23,7 +40,6 @@
       </div>
       <nav class="tabs">
         <a href="#calculadora">Calculadora</a>
-        <a href="#historico">📒 Histórico</a>
         <a href="#faixas">Faixas ideais</a>
         <a href="#diagnostico">Diagnóstico</a>
         <a href="#produtos">Produtos</a>
@@ -270,6 +286,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=3"></script>
+  <script type="module" src="assets/js/firebase.js?v=4"></script>
 </body>
 </html>
