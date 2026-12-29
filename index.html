@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=17" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=18" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -26,7 +26,7 @@
         <nav class="menu-links">
           <a href="#calculadora">🧪 Calculadora</a>
           <a href="#" id="open-my-pool">📒 Minha piscina e histórico</a>
-          <a href="#" id="open-clients">👥 Meus clientes <small>(profissional, em breve)</small></a>
+          <a href="#" id="open-clients">👥 Meus clientes <small>(profissional)</small></a>
           <a href="#duvidas">❓ Dúvidas de iniciante</a>
           <a href="ebook/">📖 Guia em PDF</a>
         </nav>
@@ -151,6 +151,28 @@
           <button id="logout-btn" class="ghost">Sair</button>
         </div>
         <div id="history"></div>
+      </div>
+    </section>
+
+
+    <section id="clientes" class="pool-screen" hidden>
+      <button id="clients-back" class="ghost pool-back">← Voltar</button>
+      <div class="card">
+        <h2>👥 Meus clientes (modo profissional)</h2>
+        <p class="note">Cadastre cada cliente com a piscina dele. Na visita, toque em “Usar na calculadora”, digite o teste, confira a receita e salve a visita no histórico do cliente. Depois dá pra mandar o relatório no WhatsApp dele.</p>
+        <p id="clients-status" class="note"></p>
+        <div class="grid">
+          <label>Nome do cliente<input id="client-name" type="text" placeholder="Ex.: Dona Maria"></label>
+          <label>WhatsApp (com DDD)<input id="client-phone" type="tel" placeholder="Ex.: 16999998888"></label>
+          <label>Endereço<input id="client-address" type="text" placeholder="Rua, número, bairro"></label>
+          <label>Volume da piscina (litros)<input id="client-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+          <label>Dia da visita
+            <select id="client-day"><option value="">Sem dia fixo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select>
+          </label>
+        </div>
+        <button id="add-client-btn" class="primary">➕ Cadastrar cliente</button>
+        <div id="clients-list"></div>
+        <div id="client-detail"></div>
       </div>
     </section>
 
@@ -287,6 +309,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=5"></script>
+  <script type="module" src="assets/js/firebase.js?v=6"></script>
 </body>
 </html>

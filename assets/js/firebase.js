@@ -137,5 +137,76 @@ document.querySelectorAll('.menu-links a').forEach((a) => a.addEventListener('cl
 const openPoolScreen = (e) => { if (e) e.preventDefault(); toggleMenu(false); $('historico').hidden = false; document.body.style.overflow = 'hidden'; };
 const closePoolScreen = () => { $('historico').hidden = true; document.body.style.overflow = ''; };
 $('open-my-pool').addEventListener('click', openPoolScreen);
-$('open-clients').addEventListener('click', openPoolScreen);
+$('open-clients').addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('clientes').hidden = false; document.body.style.overflow = 'hidden'; loadClients(); });
+$('clients-back').addEventListener('click', () => { $('clientes').hidden = true; document.body.style.overflow = ''; });
 $('pool-back').addEventListener('click', closePoolScreen);
+
+// ---- Modo profissional: clientes ----
+let clients = [];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadClients() {
+  const box = $('clients-list');
+  if (!user) { $('clients-status').textContent = 'Entre na sua conta pelo menu ☰ para cadastrar clientes.'; box.innerHTML = ''; return; }
+  $('clients-status').textContent = '';
+  const snap = await getDocs(collection(db, 'users', user.uid, 'clients'));
+  clients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if (!clients.length) { box.innerHTML = '<p class="note">Nenhum cliente ainda. Cadastre o primeiro acima.</p>'; return; }
+  box.innerHTML = clients.map((c) => `
+    <div class="client-item">
+      <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}` : ''}
+      <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}</div>
+      <div class="client-actions">
+        <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
+        <button data-act="save" data-id="${c.id}">💾 Salvar visita de hoje</button>
+        <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
+        ${c.phone ? `<a target="_blank" rel="noopener" href="https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent('Olá ' + c.name + '! Passei hoje para cuidar da sua piscina. Segue o relatório da visita:\n\n' + $('result').innerText.replace('📋 Copiar receita', '').trim())}">💬 WhatsApp</a>` : ''}
+        <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('button[data-act]').forEach((btn) => btn.addEventListener('click', () => clientAction(btn.dataset.act, btn.dataset.id)));
+}
+async function clientAction(act, id) {
+  const c = clients.find((x) => x.id === id);
+  if (!c) return;
+  if (act === 'use') {
+    if (c.volume) { $('volume').value = c.volume; $('volume').dispatchEvent(new Event('input')); }
+    $('clientes').hidden = true; document.body.style.overflow = '';
+    document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
+  }
+  if (act === 'save') {
+    await addDoc(collection(db, 'users', user.uid, 'clients', id, 'visits'), {
+      date: new Date().toISOString().slice(0, 10), createdAt: serverTimestamp(),
+      appearance: $('appearance').value, ph: num('ph'), alkalinity: num('alkalinity'),
+      chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
+      hardness: $('hardness').value === '' ? null : num('hardness'),
+      recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
+    });
+    $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
+  }
+  if (act === 'hist') {
+    const q = query(collection(db, 'users', user.uid, 'clients', id, 'visits'), orderBy('date', 'desc'));
+    const snap = await getDocs(q);
+    $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3>` + (snap.empty
+      ? '<p class="note">Nenhuma visita salva ainda.</p>'
+      : snap.docs.map((d) => { const v = d.data(); return `<div class="history-item"><strong>${v.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div></div>`; }).join(''));
+    $('client-detail').scrollIntoView({ behavior: 'smooth' });
+  }
+  if (act === 'del') {
+    await deleteDoc(doc(db, 'users', user.uid, 'clients', id));
+    $('client-detail').innerHTML = '';
+    loadClients();
+  }
+}
+$('add-client-btn').addEventListener('click', async () => {
+  if (!user) { $('clients-status').textContent = 'Entre na sua conta pelo menu ☰ primeiro.'; return; }
+  const name = $('client-name').value.trim();
+  if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
+  await addDoc(collection(db, 'users', user.uid, 'clients'), {
+    name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
+    volume: num('client-volume') || null, day: $('client-day').value, createdAt: serverTimestamp(),
+  });
+  ['client-name','client-phone','client-address','client-volume'].forEach((i) => { $(i).value = ''; });
+  $('client-day').value = '';
+  $('clients-status').textContent = `✅ Cliente ${name} cadastrado!`;
+  loadClients();
+});
