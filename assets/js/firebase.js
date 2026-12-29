@@ -131,7 +131,7 @@ onAuthStateChanged(auth, async (u) => {
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
     renderPoolData(null);
-    try { await loadPoolProfile(); await loadHistory(); await loadClients(); }
+    try { await loadPoolProfile(); await loadHistory(); await loadClients(); await loadTemplates(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
 });
@@ -185,7 +185,7 @@ async function loadClients() {
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
         <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
-        ${c.phone ? `<a target="_blank" rel="noopener" href="https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent('Olá ' + c.name + '! Passei hoje para cuidar da sua piscina. Segue o relatório da visita:\n\n' + $('result').innerText.replace('📋 Copiar receita', '').trim())}">💬 WhatsApp</a>` : ''}
+        ${c.phone ? `<button data-act="wa-caminho" data-id="${c.id}">🚗 A caminho</button><button data-act="wa-lembrete" data-id="${c.id}">⏰ Lembrete</button><button data-act="wa-feita" data-id="${c.id}">✅ Manutenção feita</button><button data-act="wa-outra" data-id="${c.id}">💬 Outra mensagem</button>` : ''}
         <button data-act="del" data-id="${c.id}">🗑️ Excluir</button>
       </div>
     </div>`).join('');
@@ -239,6 +239,14 @@ async function clientAction(act, id) {
     $('show-client-form').textContent = '✕ Fechar cadastro';
     $('add-client-btn').textContent = `Salvar alterações de ${c.name}`;
     $('client-form').scrollIntoView({ behavior: 'smooth' });
+  }
+  if (act.startsWith('wa-')) {
+    const kind = act.slice(3);
+    const tpl = templates[kind] || DEFAULT_TEMPLATES[kind];
+    const msg = tpl.replaceAll('{cliente}', c.name)
+      .replaceAll('{dia}', c.day || 'combinado')
+      .replaceAll('{receita}', $('result').innerText.replace('📋 Copiar receita', '').trim());
+    window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   }
   if (act === 'del') {
     await deleteDoc(doc(db, 'users', user.uid, 'clients', id));
@@ -370,3 +378,26 @@ function calcClientVolume() {
 }
 document.querySelectorAll('.client-shape-btn').forEach((btn) => btn.addEventListener('click', () => selectClientShape(btn.dataset.shape)));
 ['client-dimA','client-dimB','client-dimC'].forEach((id) => $(id).addEventListener('input', calcClientVolume));
+
+const DEFAULT_TEMPLATES = {
+  caminho: 'Olá {cliente}! Estou a caminho para cuidar da sua piscina. Chego em breve! 🏊',
+  lembrete: 'Olá {cliente}! Passando para lembrar que {dia} é dia da manutenção da sua piscina. Qualquer mudança, me avise por aqui. 👍',
+  feita: 'Olá {cliente}! Manutenção da piscina feita hoje ✅ Segue o relatório:\n\n{receita}',
+  outra: 'Olá {cliente}! Tudo bem?',
+};
+let templates = { ...DEFAULT_TEMPLATES };
+async function loadTemplates() {
+  if (!user) return;
+  const snap = await getDoc(doc(db, 'users', user.uid, 'profile', 'messages'));
+  if (snap.exists()) templates = { ...DEFAULT_TEMPLATES, ...snap.data() };
+  $('tpl-caminho').value = templates.caminho;
+  $('tpl-lembrete').value = templates.lembrete;
+  $('tpl-feita').value = templates.feita;
+  $('tpl-outra').value = templates.outra;
+}
+$('save-templates-btn').addEventListener('click', async () => {
+  if (!user) return;
+  templates = { caminho: $('tpl-caminho').value, lembrete: $('tpl-lembrete').value, feita: $('tpl-feita').value, outra: $('tpl-outra').value };
+  await setDoc(doc(db, 'users', user.uid, 'profile', 'messages'), templates, { merge: true });
+  $('templates-status').textContent = '✅ Mensagens salvas na sua conta!';
+});

@@ -248,6 +248,16 @@
         <p id="client-volume-calc" class="note"></p>
         <button id="add-client-btn" class="primary">Salvar cliente</button>
         </div>
+        <details class="glossary" id="templates-box">
+          <summary>💬 Minhas mensagens prontas de WhatsApp</summary>
+          <p class="note">Escreva do seu jeito. Use <strong>{cliente}</strong> para o nome dele, <strong>{dia}</strong> para o dia da visita e <strong>{receita}</strong> para o relatório do teste. Fica salvo na sua conta.</p>
+          <label>🚗 Estou a caminho<textarea id="tpl-caminho" rows="2"></textarea></label>
+          <label>⏰ Lembrete da visita<textarea id="tpl-lembrete" rows="2"></textarea></label>
+          <label>✅ Manutenção feita (relatório)<textarea id="tpl-feita" rows="3"></textarea></label>
+          <label>✏️ Outra mensagem<textarea id="tpl-outra" rows="2"></textarea></label>
+          <button id="save-templates-btn" class="primary">Salvar minhas mensagens</button>
+          <p id="templates-status" class="note"></p>
+        </details>
         <div id="clients-list"></div>
         <div id="client-detail"></div>
       </div>
@@ -386,6 +396,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=10"></script>
-  <script type="module" src="assets/js/firebase.js?v=21"></script>
+  <script type="module" src="assets/js/firebase.js?v=22"></script>
 </body>
 </html>
