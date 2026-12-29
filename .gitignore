@@ -1,3 +1,5 @@
 .DS_Store
 node_modules/
 *.log
+# PDF do ebook sobe pela web do GitHub (binário); link fixo em ebook/
+ebook/guia.pdf

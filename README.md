@@ -52,6 +52,13 @@ node tests/calc.test.mjs
 2. Em **Settings → Pages**, escolha a branch `main` e a pasta `/ (root)`.
 3. O site fica em `https://SEU-USUARIO.github.io/dose-certa-piscinas/`.
 
+## Ebook (link fixo)
+
+O guia em PDF fica em `ebook/guia.pdf` e o link público é
+`https://vicealdo.github.io/dose-certa-piscinas/ebook/`.
+Para atualizar o ebook, substitua o arquivo mantendo o mesmo nome e pasta —
+o link continua o mesmo.
+
 ## Aviso
 
 Ferramenta de apoio ao cálculo. As doses são estimativas: **o rótulo do
