@@ -74,14 +74,14 @@ function calculate(scroll = false) {
     return step('Alcalinidade OK', '', `${ta} ppm está dentro da faixa (80–120). Não precisa corrigir.`, '');
   };
   const phStep = (target = 7.4) => {
-    if (ph < target - 0.05) return step('Subir pH com barrilha',
-      formatRange(sodaAshRangeGrams(volume, ph, ta, target)),
-      `Faixa estimada para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')} (depende da alcalinidade e da marca). Aplique 1/3 a 1/2 da faixa, circule e reteste.`,
-      'Circular 1–2h e retestar');
-    if (ph > target + 0.05) return step('Baixar pH com redutor/ácido',
-      formatRange(acidForPhRangeMl(volume, ph, ta, target), 'mL'),
-      `Faixa estimada para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')}. Aplique metade da faixa baixa, circule e reteste. O ácido também baixa a alcalinidade.`,
-      'Circular 1–2h e retestar');
+    if (ph < target - 0.05) { const r = sodaAshRangeGrams(volume, ph, ta, target); return step('Subir pH com barrilha',
+      formatRange(r),
+      `É uma estimativa para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')} (depende da alcalinidade e da marca). Não jogue tudo de uma vez: comece com cerca de ${formatAmount(r.low / 2)}, circule, teste de novo e complete só se precisar.`,
+      'Circular 1–2h e retestar'); }
+    if (ph > target + 0.05) { const r = acidForPhRangeMl(volume, ph, ta, target); return step('Baixar pH com redutor/ácido',
+      formatRange(r, 'mL'),
+      `É uma estimativa para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')}. Não jogue tudo de uma vez: comece com cerca de ${formatAmount(r.low / 2, 'mL')} (metade do menor valor), circule, teste de novo e complete só se precisar. O ácido também baixa a alcalinidade.`,
+      'Circular 1–2h e retestar'); }
     return step('pH OK', '', `${String(ph).replace('.', ',')} está no alvo.`, '');
   };
   const chlorineStep = (target, label) => fc >= target
