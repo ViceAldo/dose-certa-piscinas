@@ -579,10 +579,12 @@ async function shareClient(c, days) {
   } catch(e) { console.warn(e); }
 })();
 
-$('menu-code-link').addEventListener('click', () => {
-  toggleMenu(false);
-  setTimeout(() => { $('entrar-codigo').scrollIntoView({ behavior:'smooth' }); $('invite-code-input').focus(); }, 50);
+$('menu-code-link').addEventListener('click', (e) => {
+  e.preventDefault(); toggleMenu(false);
+  $('entrar-codigo').hidden = false; document.body.style.overflow = 'hidden';
+  $('invite-code-input').focus();
 });
+$('code-back').addEventListener('click', () => { $('entrar-codigo').hidden = true; document.body.style.overflow = ''; });
 
 async function refreshShare(c) {
   const snap = await getDocs(query(collection(db,'users',user.uid,'clients',c.id,'visits'), orderBy('date','desc')));
