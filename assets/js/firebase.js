@@ -732,6 +732,7 @@ document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('
   $('templates-box').hidden = tab !== 'mensagens';
   if (tab === 'mensagens') $('templates-box').open = true;
   const showList = tab === 'lista';
+  $('clients-intro').hidden = !showList;
   $('show-client-form').hidden = !showList;
   $('clients-list').hidden = !showList;
   $('client-detail').hidden = !showList;
