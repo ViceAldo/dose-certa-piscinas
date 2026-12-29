@@ -324,6 +324,7 @@ async function clientAction(act, id) {
     try {
       const { code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
       const box = document.createElement('div');
+      document.querySelectorAll('.invite-card').forEach((el) => el.remove());
       box.className = 'invite-card';
       box.innerHTML = `<h3>Convide quem você quiser 🏊</h3>
         <p>Mande este código — ou o link — para quem acompanha a piscina de <strong>${c.type === 'empresa' ? '🏢' : '👤'} ${esc(c.name)}</strong>: síndico, morador, família. O mesmo código serve para todo mundo entrar, enquanto estiver ativo, e se atualiza sozinho a cada visita salva.</p>
