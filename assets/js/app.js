@@ -64,7 +64,7 @@ function calculate(scroll = false) {
   }
 
   if (hardness !== null && hardness < 200) {
-    alerts.push(`<div class="alert warn"><strong>Dureza cálcica baixa (${hardness} ppm):</strong> água “faminta” de cálcio corrói revestimento e equipamentos. Suba com cloreto de cálcio (elevador de dureza): cerca de <strong>${formatAmount((300 - hardness) * 1.4 * volume / 1000)}</strong> para mirar ~300 ppm, em partes e retestando. Vale o rótulo.</div>`);
+    alerts.push(`<div class="alert warn"><strong>Dureza cálcica baixa (${hardness} ppm):</strong> água “faminta” de cálcio corrói revestimento e equipamentos. Suba com cloreto de cálcio (elevador de dureza): cerca de <strong>${formatAmount((300 - hardness) * 1.4 * volume / 1000)}</strong> para deixar em ~300 ppm, aplicando em partes e testando de novo. Vale o rótulo.</div>`);
   }
   if (hardness !== null && hardness > 400) {
     alerts.push(`<div class="alert warn"><strong>Dureza cálcica alta (${hardness} ppm):</strong> risco de crosta branca e água turva. Não existe produto pra baixar: só diluindo, trocando parte da água. Mantenha o pH em 7,2–7,4 pra não formar calcário.</div>`);
@@ -89,10 +89,10 @@ function calculate(scroll = false) {
       formatRange(r, 'mL'),
       `É uma estimativa para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')}. Não jogue tudo de uma vez: comece com cerca de ${formatAmount(r.low / 2, 'mL')} (metade do menor valor), circule, teste de novo e complete só se precisar. O ácido também baixa a alcalinidade.`,
       'Circular 1–2h e retestar'); }
-    return step('pH OK', '', `${String(ph).replace('.', ',')} está no alvo.`, '');
+    return step('pH OK', '', `${String(ph).replace('.', ',')} está no número ideal.`, '');
   };
   const chlorineStep = (target, label) => fc >= target
-    ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) já está no alvo de ~${target} ppm ou acima. Não jogue mais cloro; reteste amanhã.`, '')
+    ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) já está no número ideal de ~${target} ppm ou acima. Não jogue mais cloro; reteste amanhã.`, '')
     : step(label,
     formatAmount(chlorineProductGrams(volume, fc, target, conc)),
     `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
@@ -111,10 +111,10 @@ function calculate(scroll = false) {
       'Com sulfato: pH entre 7,2–7,8 antes, baldes separados, bomba desligada na aplicação. Não mire pH 8,2 sem o rótulo mandar.',
       'Repouso 6–12h, sem ninguém na água'));
     steps.push(step('Aspirar drenando e completar a água', '', 'Válvula em DRENAR, aspire o fundo devagar e reponha a água. Retrolave o filtro depois.', ''));
-    steps.push(step('Fechar a química (alcalinidade por último)', '', 'Agora sim, com água limpa:', ''));
+    steps.push(step('Corrigir os números por último (alcalinidade no fim)', '', 'Agora sim, com a água limpa:', ''));
     steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
   } else if (cloudy) {
-    steps.push(step('Retrolavar o filtro', '', 'RETROLAVAR 2–3 min até o visor clarear, PRÉ-FILTRAR 30s, voltar para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
+    steps.push(step('Retrolavar o filtro', '', 'Com a bomba desligada, ponha a alavanca em RETROLAVAR, ligue 2–3 min até a água do visorzinho do filtro sair limpa. Desligue, ponha em PRÉ-FILTRAR por 30s e depois volte para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
     steps.push(alkalinityStep(), phStep(7.4));
     steps.push(step('Clarificante para água turva',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.max), 'mL')}`,
@@ -122,14 +122,14 @@ function calculate(scroll = false) {
       'Recircular 1–2h, repouso 6–12h e aspirar drenando'));
     steps.push(chlorineStep(2.5, 'Cloro de manutenção'));
   } else {
-    steps.push(step('Limpeza física', '', 'Peneirar, limpar bordas com limpa-bordas neutro, escovar e aspirar em FILTRAR.', ''));
+    steps.push(step('Limpeza física', '', 'Peneirar as folhas, limpar a borda com produto próprio pra borda, escovar paredes e fundo e aspirar com a válvula em FILTRAR.', ''));
     steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
     steps.push(step('Algicida de manutenção (semanal)',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.max), 'mL')}`,
       'Preferir livre de cobre. Respeite o intervalo do cloro do rótulo (8–12h).', ''));
     steps.push(step('Clarificante de manutenção',
       formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierMaintenanceMl), 'mL'),
-      'Dose leve semanal como auxiliar de filtração.', 'Filtrar 6–8h'));
+      'Dose leve semanal pra ajudar o filtro a segurar a sujeira fina.', 'Filtrar 6–8h'));
   }
 
   const status = [
