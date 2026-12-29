@@ -234,3 +234,6 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 #clients-tabs a.active{border:3px solid #0369a1!important;box-shadow:0 0 0 3px #bae6fd}
 
 #seguranca p,#seguranca li{text-align:justify}
+
+.history-item{padding-right:64px}
+.export-label{display:block;margin-bottom:6px}
