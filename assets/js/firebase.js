@@ -104,7 +104,7 @@ async function loadHistory() {
     if (!byMonth.has(key)) byMonth.set(key, []);
     byMonth.get(key).push({ id: d.id, ...t });
   });
-  box.innerHTML = [...byMonth.entries()].map(([month, tests]) => `
+  box.innerHTML = '<div class="records-wrap" hidden style="display:none">' + [...byMonth.entries()].map(([month, tests]) => `
     <h3 class="history-month">📅 ${month}</h3>
     ${tests.map((t) => `
       <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${t.id}"> Selecionar p/ exportar</label>
@@ -112,7 +112,7 @@ async function loadHistory() {
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
         <button class="ghost" data-edit-test="${t.id}">✏️ Editar</button> <button class="ghost" data-export-one="${t.id}">📄 Exportar</button> <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
-      </div>`).join('')}`).join('');
+      </div>`).join('')}`).join('') + '</div>';
   const all = [...byMonth.values()].flat();
   renderMetrics($('history-tools'), all, 'Minha piscina');
   box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
@@ -284,7 +284,7 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="ghost" data-export-one-visit="${d.id}">📄 Exportar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+      : '<div class="records-wrap" hidden style="display:none">' + snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="ghost" data-edit-visit="${d.id}">✏️ Editar</button> <button class="ghost" data-export-one-visit="${d.id}">📄 Exportar</button> <button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join('') + '</div>');
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-edit-visit]').forEach((btn) => btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -640,6 +640,12 @@ function renderMetrics(box, tests, title) {
       b.textContent = b.textContent.replace(/[▾▴]$/, '▾');
     });
     if (open && btn) btn.textContent = btn.textContent.replace(/▾$/, '▴');
+    const screen = box.closest('.pool-screen') || document;
+    const isExport = bodySel === '[data-export-body]';
+    screen.querySelectorAll('.records-wrap').forEach((r) => {
+      const show = isExport && open;
+      r.hidden = !show; r.style.display = show ? '' : 'none';
+    });
   };
   const mBtn = box.querySelector('[data-toggle-metrics]');
   if (mBtn) mBtn.addEventListener('click', () => toggle('[data-metrics-body]', mBtn));
@@ -648,6 +654,8 @@ function renderMetrics(box, tests, title) {
   box.querySelectorAll('[data-recolher]').forEach((b) => b.addEventListener('click', () => {
     box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((x) => { x.hidden = true; x.style.display = 'none'; });
     box.querySelectorAll('[data-toggle-metrics],[data-toggle-export]').forEach((b) => { b.textContent = b.textContent.replace(/[▾▴]$/, '▾'); });
+    const screen2 = box.closest('.pool-screen') || document;
+    screen2.querySelectorAll('.records-wrap').forEach((r) => { r.hidden = true; r.style.display = 'none'; });
   }));
   const selected = () => {
     const ids = [...document.querySelectorAll('.export-check:checked')].map((c) => c.dataset.exportId);
