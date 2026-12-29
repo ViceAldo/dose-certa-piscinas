@@ -207,3 +207,5 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 .export-label input{width:20px;height:20px}
 .metrics table{font-size:.82rem}
 .metrics th,.metrics td{padding:6px 5px;white-space:nowrap}
+
+.invite-code{white-space:nowrap;font-size:clamp(1.15rem,6vw,1.7rem)}

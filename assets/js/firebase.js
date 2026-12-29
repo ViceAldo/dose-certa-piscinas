@@ -306,12 +306,22 @@ async function clientAction(act, id) {
         if (navigator.share) { try { await navigator.share({ title: 'Convite Dose Certa Piscinas', text, url: link }); } catch(e) {} }
         else { navigator.clipboard.writeText(text); box.querySelector('[data-share]').textContent = '✅ Convite copiado!'; }
       });
-      box.querySelector('[data-new]').addEventListener('click', () => { box.remove(); clientAction('share', id); });
+      box.querySelector('[data-new]').addEventListener('click', async () => {
+        const daysSel = document.getElementById(`share-days-${id}`);
+        const fresh = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
+        box.querySelector('.invite-code').textContent = fresh.code;
+        box.querySelector('.invite-valid').textContent = fresh.expiresAt ? `Válido até ${new Date(fresh.expiresAt).toLocaleDateString('pt-BR')}` : 'Sem prazo para expirar';
+        const linkEl = box.querySelector('p a'); linkEl.href = fresh.link; linkEl.textContent = fresh.link;
+        box.querySelectorAll('[data-copy]')[0].dataset.copy = fresh.link;
+        box.querySelectorAll('[data-copy]')[1].dataset.copy = fresh.code;
+      });
       box.querySelector('[data-cancel]').addEventListener('click', async () => {
         if (!confirm('Cancelar este convite? Quem tem o link/código perde o acesso.')) return;
         await deleteDoc(doc(db, 'shares', code));
         await setDoc(doc(db, 'users', user.uid, 'clients', id), { shareCode: null }, { merge: true });
-        box.innerHTML = '<h3>Convite cancelado</h3><p>O link e o código antigos não funcionam mais.</p>';
+        box.innerHTML = '<h3>Convite cancelado</h3><p>O link e o código antigos não funcionam mais.</p><button class="invite-share" data-regen>Gerar um convite novo</button><div class="invite-actions"><button data-collapse>▲ Recolher</button></div>';
+        box.querySelector('[data-collapse]').addEventListener('click', () => box.remove());
+        box.querySelector('[data-regen]').addEventListener('click', () => { box.remove(); clientAction('share', id); });
       });
       document.getElementById(`wa-menu-${id}`).parentElement.appendChild(box);
       box.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✅ Copiado!'; }));
