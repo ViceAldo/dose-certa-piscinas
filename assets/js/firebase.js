@@ -500,12 +500,12 @@ calcDrain();
 function metricsHTML(tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   if (!rows.length) return '';
-  const avg = (k) => { const v = rows.map(t=>Number(t[k])).filter(Number.isFinite); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length) : null; };
+  const avg = (k) => { const v = rows.map(t=>t[k]).filter(x=>x!==null&&x!==undefined&&x!=='').map(Number).filter(Number.isFinite); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length) : null; };
   const fmt = (v,d=1) => v===null?'—':v.toFixed(d).replace('.',',');
   const pts = (k,min,max) => rows.map((t,i)=>{ const v=Number(t[k]); if(!Number.isFinite(v)) return null;
     const x = rows.length===1?150:20+i*(260/(rows.length-1)); const y = 90-((v-min)/(max-min))*75; return `${x.toFixed(0)},${Math.max(8,Math.min(92,y)).toFixed(0)}`;}).filter(Boolean).join(' ');
   return `<div class="metrics">
-    <h3>📊 Métricas (${rows.length} registro${rows.length>1?'s':''})</h3>
+    <h3>📊 Métricas (${rows.length} registro${rows.length>1?'s':''})</h3><p class="note">A tabelinha de cima é a <strong>média</strong> de todos os registros: soma tudo e divide pela quantidade. Com 1 registro só, a média é ele mesmo. O gráfico mostra como pH e cloro foram mudando visita a visita.</p>
     <div class="table-wrap"><table><thead><tr><th>Média</th><th>pH</th><th>Alcalinidade</th><th>Cloro</th><th>Cianúrico</th><th>Dureza</th></tr></thead>
     <tbody><tr><td>Valor</td><td>${fmt(avg('ph'),2)}</td><td>${fmt(avg('alkalinity'),0)} ppm</td><td>${fmt(avg('chlorine'),2)} ppm</td><td>${fmt(avg('cya'),0)} ppm</td><td>${fmt(avg('hardness'),0)} ppm</td></tr></tbody></table></div>
     <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico de pH e cloro ao longo do tempo">
