@@ -568,10 +568,9 @@ async function shareClient(c, days) {
   } catch(e) { console.warn(e); }
 })();
 
-$('menu-code-link').addEventListener('click', (e) => {
-  e.preventDefault();
-  const code = prompt('Digite o código de convite (ex.: ABCD-EFGH-JK):');
-  if (code) location.search = `?ver=${encodeURIComponent(code.trim().toUpperCase())}`;
+$('menu-code-link').addEventListener('click', () => {
+  toggleMenu(false);
+  setTimeout(() => { $('entrar-codigo').scrollIntoView({ behavior:'smooth' }); $('invite-code-input').focus(); }, 50);
 });
 
 async function refreshShare(c) {
