@@ -122,7 +122,7 @@ onAuthStateChanged(auth, async (u) => {
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
     renderPoolData({ volume: num('volume'), chlorineType: num('chlorineType') });
-    try { await loadPoolProfile(); await loadHistory(); await loadProMode(); }
+    try { await loadPoolProfile(); await loadHistory(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
 });
@@ -247,17 +247,6 @@ function loadIntoCalculator(t) {
   document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
 }
 
-async function loadProMode() {
-  const snap = await getDoc(doc(db, 'users', user.uid, 'profile', 'main'));
-  const on = snap.exists() && snap.data().professional === true;
-  $('pro-mode').checked = on;
-  $('open-clients').hidden = !on;
-}
-$('pro-mode').addEventListener('change', async () => {
-  const on = $('pro-mode').checked;
-  $('open-clients').hidden = !on;
-  if (user) await setDoc(doc(db, 'users', user.uid, 'profile', 'main'), { professional: on }, { merge: true });
-});
 
 function renderPoolData(p) {
   $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${p.volume ? Number(p.volume).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
