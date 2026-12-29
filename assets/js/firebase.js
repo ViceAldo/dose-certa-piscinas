@@ -96,6 +96,7 @@ async function loadHistory() {
 
 onAuthStateChanged(auth, async (u) => {
   user = u;
+  $('account-btn').textContent = u ? `👤 ${u.displayName || u.email} · Sair` : '👤 Entrar na sua conta';
   $('login-btn').hidden = !!u;
   $('account-box').hidden = !u;
   if (u) {
@@ -113,4 +114,10 @@ $('logout-btn').addEventListener('click', () => signOut(auth));
 $('save-test-btn').addEventListener('click', async () => {
   try { await saveTest(); }
   catch (e) { setStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+});
+
+$('account-btn').addEventListener('click', async () => {
+  if (user) { await signOut(auth); return; }
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { setStatus('O login não foi concluído. Toque de novo para tentar.'); }
 });
