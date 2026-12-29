@@ -619,7 +619,7 @@ function exportReport(title, tests) {
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
+  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><button class="primary" data-toggle-export>📄 Relatório ▾</button><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-report-btn">📄 Exportar relatório</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha (CSV)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
   const toggle = (bodySel, btn) => {
     const body = box.querySelector(bodySel);
     const open = body.hidden;
