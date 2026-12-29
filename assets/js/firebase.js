@@ -254,9 +254,11 @@ function loadIntoCalculator(t) {
 
 function renderPoolData(p) {
   if (!p || !p.volume) {
+    $('pool-form').hidden = false; $('edit-pool-btn').hidden = true;
     $('pool-data').innerHTML = '<strong>🏊 Você ainda não cadastrou sua piscina</strong><div class="history-nums">Preencha nome, volume e tipo de cloro aqui embaixo e toque em Salvar. Depois disso, a calculadora já abre com os dados da sua piscina toda vez que você entrar.</div>';
     return;
   }
+  $('pool-form').hidden = true; $('edit-pool-btn').hidden = false;
   $('pool-data').innerHTML = `<strong>🏊 ${esc(p.name || 'Minha piscina')}</strong><div class="history-nums">${Number(p.volume).toLocaleString('pt-BR')} litros · cloro ${p.chlorineType || 65}%</div><div class="history-nums">Ao entrar na conta, a calculadora já abre com esses dados.</div>`;
 }
 $('save-pool-btn').addEventListener('click', async () => {
@@ -301,3 +303,9 @@ function calcPoolVolume() {
 }
 document.querySelectorAll('.shape-btn').forEach((btn) => btn.addEventListener('click', () => selectPoolShape(btn.dataset.shape)));
 ['pool-dimA','pool-dimB','pool-dimC'].forEach((id) => $(id).addEventListener('input', calcPoolVolume));
+
+$('edit-pool-btn').addEventListener('click', () => {
+  $('pool-form').hidden = false;
+  $('edit-pool-btn').hidden = true;
+  $('pool-form').scrollIntoView({ behavior: 'smooth' });
+});
