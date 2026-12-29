@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=16" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=17" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -19,14 +19,14 @@
       <aside id="side-menu" class="side-menu" hidden>
         <button id="menu-close" class="menu-close" aria-label="Fechar menu">✕</button>
         <div class="menu-account">
-          <div class="menu-avatar">👤</div>
+          <img id="menu-avatar-img" class="menu-avatar-img" alt="" hidden><div id="menu-avatar" class="menu-avatar">👤</div>
           <strong id="menu-user-name">Você não entrou ainda</strong>
           <span id="menu-user-email">Entre para salvar sua piscina e seu histórico</span>
         </div>
         <nav class="menu-links">
           <a href="#calculadora">🧪 Calculadora</a>
-          <a href="#historico">📒 Minha piscina e histórico</a>
-          <a href="#historico">👥 Meus clientes <small>(profissional, em breve)</small></a>
+          <a href="#" id="open-my-pool">📒 Minha piscina e histórico</a>
+          <a href="#" id="open-clients">👥 Meus clientes <small>(profissional, em breve)</small></a>
           <a href="#duvidas">❓ Dúvidas de iniciante</a>
           <a href="ebook/">📖 Guia em PDF</a>
         </nav>
@@ -139,7 +139,8 @@
     </section>
 
 
-    <section id="historico" class="card">
+    <section id="historico" class="pool-screen" hidden>
+      <button id="pool-back" class="ghost pool-back">← Voltar</button>
       <h2>📒 Minha piscina e histórico mês a mês</h2>
       <p class="note">Entre com sua conta Google para salvar o volume da sua piscina e cada teste que fizer. O histórico fica guardado na nuvem, organizado por mês, e você acessa de qualquer celular ou computador. Só você enxerga os seus dados.</p>
       <button id="login-btn" class="primary">Entrar com Google</button>
@@ -286,6 +287,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=4"></script>
+  <script type="module" src="assets/js/firebase.js?v=5"></script>
 </body>
 </html>

@@ -99,6 +99,10 @@ onAuthStateChanged(auth, async (u) => {
   $('menu-user-name').textContent = u ? (u.displayName || 'Minha conta') : 'Você não entrou ainda';
   $('menu-user-email').textContent = u ? u.email : 'Entre para salvar sua piscina e seu histórico';
   $('menu-account-btn').textContent = u ? 'Sair da conta' : 'Entrar com Google';
+  const photo = u && u.photoURL;
+  $('menu-avatar-img').hidden = !photo;
+  $('menu-avatar').hidden = !!photo;
+  if (photo) $('menu-avatar-img').src = photo;
   $('login-btn').hidden = !!u;
   $('account-box').hidden = !u;
   if (u) {
@@ -129,3 +133,9 @@ $('menu-btn').addEventListener('click', () => toggleMenu(true));
 $('menu-close').addEventListener('click', () => toggleMenu(false));
 $('menu-overlay').addEventListener('click', () => toggleMenu(false));
 document.querySelectorAll('.menu-links a').forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
+
+const openPoolScreen = (e) => { if (e) e.preventDefault(); toggleMenu(false); $('historico').hidden = false; document.body.style.overflow = 'hidden'; };
+const closePoolScreen = () => { $('historico').hidden = true; document.body.style.overflow = ''; };
+$('open-my-pool').addEventListener('click', openPoolScreen);
+$('open-clients').addEventListener('click', openPoolScreen);
+$('pool-back').addEventListener('click', closePoolScreen);
