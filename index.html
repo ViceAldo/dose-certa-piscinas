@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dose Certa Piscinas — calculadora de tratamento</title>
+  <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="badge">Guia + calculadora • fórmulas conferidas</p>
+      <h1>🏊 Dose Certa Piscinas</h1>
+      <p class="subtitle">Digite o volume e o resultado do teste. O site devolve a receita na <strong>ordem certa</strong>, com a dose de cada produto e o tempo de espera.</p>
+      <nav class="tabs">
+        <a href="#calculadora">Calculadora</a>
+        <a href="#faixas">Faixas ideais</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#formulas">Fórmulas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="calculadora" class="card">
+      <h2>1. Sua piscina e o teste da água</h2>
+      <div class="grid">
+        <label>Volume da piscina (litros)
+          <input id="volume" type="number" min="0" step="100" value="30000" inputmode="numeric" />
+        </label>
+        <label>Não sabe o volume? Formato
+          <select id="shape">
+            <option value="">— já sei o volume —</option>
+            <option value="rect">Retangular / quadrada</option>
+            <option value="round">Redonda</option>
+            <option value="oval">Oval</option>
+          </select>
+        </label>
+        <label class="shape-field" hidden>Comprimento / diâmetro maior (m)
+          <input id="dimA" type="number" min="0" step="0.1" placeholder="8" inputmode="decimal" />
+        </label>
+        <label class="shape-field" hidden>Largura / diâmetro menor (m)
+          <input id="dimB" type="number" min="0" step="0.1" placeholder="4" inputmode="decimal" />
+        </label>
+        <label class="shape-field" hidden>Profundidade média (m)
+          <input id="dimC" type="number" min="0" step="0.1" placeholder="1,4" inputmode="decimal" />
+        </label>
+        <label>Aparência da água
+          <select id="appearance">
+            <option value="clear">Cristalina (vê o fundo)</option>
+            <option value="cloudy">Leitosa / turva</option>
+            <option value="green-light">Verde clara</option>
+            <option value="green-dark">Verde escura / barrenta</option>
+          </select>
+        </label>
+        <label>pH do teste
+          <input id="ph" type="number" min="0" max="14" step="0.1" value="7.4" inputmode="decimal" />
+        </label>
+        <label>Alcalinidade total (ppm)
+          <input id="alkalinity" type="number" min="0" step="1" value="60" inputmode="numeric" />
+        </label>
+        <label>Cloro livre (ppm)
+          <input id="chlorine" type="number" min="0" step="0.1" value="0.5" inputmode="decimal" />
+        </label>
+        <label>Ácido cianúrico (ppm, se souber)
+          <input id="cya" type="number" min="0" step="1" placeholder="opcional" inputmode="numeric" />
+        </label>
+        <label>Seu cloro granulado
+          <select id="chlorineType">
+            <option value="65">Hipoclorito de cálcio 65% (sem cianúrico)</option>
+            <option value="56">Dicloro 56% (estabilizado)</option>
+            <option value="70">Hipoclorito de cálcio 70%</option>
+            <option value="60">Dicloro 60% (estabilizado)</option>
+          </select>
+        </label>
+      </div>
+      <button id="calculate" class="primary">Calcular a receita</button>
+      <p class="note">⚠️ Doses são estimativas a partir das fórmulas conferidas. <strong>O rótulo do seu produto prevalece.</strong> Aplique um produto de cada vez, com a bomba circulando, e reteste antes de completar a dose.</p>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <section id="faixas" class="card">
+      <h2>2. Faixas ideais</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Parâmetro</th><th>Faixa ideal</th><th>Alvo</th><th>Pra que serve</th></tr></thead>
+        <tbody>
+          <tr><td>pH</td><td>7,2 – 7,6</td><td>7,4</td><td>Conforto dos olhos e força do cloro</td></tr>
+          <tr><td>Alcalinidade total</td><td>80 – 120 ppm</td><td>100 ppm</td><td>“Âncora” que impede o pH de oscilar</td></tr>
+          <tr><td>Cloro livre</td><td>1 – 3 ppm</td><td>2,5 ppm</td><td>Mata bactérias e algas (mínimo sobe com o cianúrico)</td></tr>
+          <tr><td>Ácido cianúrico</td><td>30 – 50 ppm</td><td>40 ppm</td><td>“Protetor solar” do cloro; acima de 70 trava o cloro</td></tr>
+          <tr><td>Dureza cálcica</td><td>200 – 400 ppm</td><td>—</td><td>Protege revestimento e equipamentos</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Ordem de rotina: <strong>alcalinidade → pH → cloro</strong>. No resgate (vai drenar), a alcalinidade vai por último, pra não jogar bicarbonato pelo ralo.</p>
+    </section>
+
+    <section id="diagnostico" class="card">
+      <h2>3. Diagnóstico pela cor da água</h2>
+      <div class="grid cards">
+        <article><h3>🟢 Verde</h3><p>Alga viva. pH 7,0–7,2 → supercloração → 12h → algicida de choque sem cobre → decantar → aspirar drenando → alcalinidade, pH e cloro.</p></article>
+        <article><h3>⚪ Leitosa</h3><p>pH/alcalinidade altos, filtro sujo ou gordura. Retrolavar, ajustar pH, clarificante, repouso e aspirar drenando.</p></article>
+        <article><h3>💎 Cristalina</h3><p>Rotina: peneirar, bordas, aspirar filtrando, manter alcalinidade 100, pH 7,4, cloro 2–3 ppm e algicida semanal.</p></article>
+        <article><h3>👱‍♀️ Cabelo loiro verde</h3><p>Não é o cloro: é <strong>cobre</strong> de algicida barato oxidado. Use algicida livre de cobre.</p></article>
+      </div>
+    </section>
+
+    <section id="produtos" class="card">
+      <h2>4. Biblioteca de produtos</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Produto</th><th>Pra quê</th><th>Dose de referência / 1.000 L</th><th>Cuidado</th></tr></thead>
+        <tbody>
+          <tr><td>Bicarbonato de sódio</td><td>Subir alcalinidade</td><td>17 g sobem 10 ppm</td><td>Dividir dose grande; retestar em 4–6h</td></tr>
+          <tr><td>Barrilha (carbonato de sódio)</td><td>Subir pH</td><td>Depende do pH e da alcalinidade</td><td>Aplicar fracionado e retestar</td></tr>
+          <tr><td>Redutor de pH / ácido</td><td>Baixar pH e alcalinidade</td><td>Depende do pH e da alcalinidade</td><td>Ácido na água, nunca água no ácido; EPI</td></tr>
+          <tr><td>Cloro granulado</td><td>Desinfetar</td><td>Manutenção ~3–4 g; choque pela conta de ppm</td><td>Nunca misturar com ácido ou outro cloro</td></tr>
+          <tr><td>Algicida manutenção</td><td>Prevenir algas</td><td>3–5 mL/semana</td><td>Intervalo do cloro conforme rótulo (8–12h)</td></tr>
+          <tr><td>Algicida choque</td><td>Matar algas</td><td>Varia por marca (ex.: 7–10 mL)</td><td>Preferir livre de cobre; vale o rótulo</td></tr>
+          <tr><td>Clarificante / floculante</td><td>Juntar a sujeira fina</td><td>1,5 mL manutenção; 3–6 mL turva; decantar varia</td><td>Repouso 6–12h e aspirar drenando</td></tr>
+          <tr><td>Sulfato de alumínio + barrilha</td><td>Decantação pesada</td><td>40 g + 16 g de barrilha</td><td>pH 7,2–7,8 antes; baldes separados; não usar toda semana</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="formulas" class="card">
+      <h2>5. Fórmulas conferidas</h2>
+      <ul class="formulas">
+        <li><strong>Volume retangular:</strong> comprimento × largura × profundidade média × 1.000</li>
+        <li><strong>Volume redonda/oval:</strong> diâmetro × diâmetro × profundidade média × 785</li>
+        <li><strong>Bicarbonato (g):</strong> (alvo − atual) × 1,68 × volume ÷ 1.000</li>
+        <li><strong>Cloro (g):</strong> (alvo − atual) × volume ÷ 1.000 ÷ teor do produto</li>
+        <li><strong>Cianúrico para diluir:</strong> drenar (1 − alvo ÷ atual) × 100% da água</li>
+        <li><strong>pH:</strong> não existe dose fixa — depende da alcalinidade. O site mostra faixa e manda fracionar.</li>
+      </ul>
+      <p class="note">Conferência completa, correções ao guia original e fontes em <a href="docs/FORMULAS.md">docs/FORMULAS.md</a>.</p>
+    </section>
+
+    <section class="card danger">
+      <h2>Segurança primeiro</h2>
+      <ul>
+        <li>Nunca misture cloro com ácido, algicida ou outro produto no mesmo balde.</li>
+        <li>Dissolva cada produto separado, em balde plástico com água da piscina.</li>
+        <li>Use luvas e óculos com ácido e cloro; guarde longe de crianças.</li>
+        <li>Depois de choque, só entre na água com cloro livre abaixo de 5 ppm e água limpa.</li>
+        <li>Nunca mude a alavanca do filtro com a bomba ligada.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
+  </footer>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

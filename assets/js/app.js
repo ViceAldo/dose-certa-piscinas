@@ -1,0 +1,143 @@
+import {
+  volumeRectangular, volumeRound, volumeOval, bicarbonateGrams,
+  acidForAlkalinityMl, chlorineProductGrams, sodaAshRangeGrams,
+  acidForPhRangeMl, cyaDilutionPercent, doseByVolume, LABEL_DOSES,
+  minFreeChlorineForCya, formatAmount, formatRange,
+} from './calc.js';
+
+const $ = (id) => document.getElementById(id);
+const num = (id) => parseFloat(String($(id).value).replace(',', '.')) || 0;
+
+$('shape').addEventListener('change', () => {
+  const show = Boolean($('shape').value);
+  document.querySelectorAll('.shape-field').forEach((el) => { el.hidden = !show; });
+  updateVolumeFromShape();
+});
+['dimA', 'dimB', 'dimC'].forEach((id) => $(id).addEventListener('input', updateVolumeFromShape));
+
+function updateVolumeFromShape() {
+  const shape = $('shape').value;
+  if (!shape) return;
+  const a = num('dimA'), b = num('dimB'), c = num('dimC');
+  let v = 0;
+  if (shape === 'rect') v = volumeRectangular(a, b, c);
+  if (shape === 'round') v = volumeRound(a, c);
+  if (shape === 'oval') v = volumeOval(a, b, c);
+  if (v > 0) $('volume').value = Math.round(v);
+}
+
+function chip(label, value, ok, mid = false) {
+  return `<span class="chip ${ok ? 'ok' : mid ? 'mid' : 'bad'}">${label}: ${value}</span>`;
+}
+function step(title, dose, detail, wait) {
+  return `<div class="step"><strong>${title}</strong>${dose ? `<div class="dose">${dose}</div>` : ''}
+    <div>${detail}</div>${wait ? `<div class="wait">⏳ ${wait}</div>` : ''}</div>`;
+}
+
+function calculate() {
+  const volume = num('volume');
+  const appearance = $('appearance').value;
+  const ph = num('ph'), ta = num('alkalinity'), fc = num('chlorine');
+  const cya = $('cya').value === '' ? null : num('cya');
+  const conc = num('chlorineType');
+  const out = $('result');
+  if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
+
+  const green = appearance.startsWith('green');
+  const darkGreen = appearance === 'green-dark';
+  const cloudy = appearance === 'cloudy';
+  const steps = [];
+  const alerts = [];
+
+  if (cya !== null && cya > 70) {
+    alerts.push(`<div class="alert danger"><strong>Cianúrico alto (${cya} ppm):</strong> o cloro fica “travado”. Drene cerca de <strong>${Math.round(cyaDilutionPercent(cya, 40))}%</strong> da água e reponha com água nova para voltar a ~40 ppm. Depois prefira cloro sem cianúrico.</div>`);
+  }
+  if (cya !== null && cya >= 30) {
+    alerts.push(`<div class="alert warn">Com cianúrico em ${cya} ppm, o cloro livre mínimo recomendado é ~<strong>${minFreeChlorineForCya(cya).toFixed(1).replace('.', ',')} ppm</strong> (regra dos 7,5%).</div>`);
+  }
+
+  const alkalinityStep = () => {
+    if (ta < 80) return step('Alcalinidade com bicarbonato',
+      formatAmount(bicarbonateGrams(volume, ta, 100)),
+      `Sobe de ${ta} para ~100 ppm. Dissolva em balde com água da piscina e distribua com a bomba circulando. Dose grande: aplique metade, reteste e complete.`,
+      'Circular 4–6h e retestar');
+    if (ta > 120) return step('Baixar alcalinidade com redutor/ácido',
+      `comece com ${formatAmount(acidForAlkalinityMl(volume, ta, 100) / 2, 'mL')}`,
+      `Estimativa total ~${formatAmount(acidForAlkalinityMl(volume, ta, 100), 'mL')} para ir de ${ta} a ~100 ppm (ácido 31,45%). Rótulos variam: aplique metade, circule e reteste. Ácido sempre na água, com luvas e óculos.`,
+      'Circular 2–4h e retestar');
+    return step('Alcalinidade OK', '', `${ta} ppm está dentro da faixa (80–120). Não precisa corrigir.`, '');
+  };
+  const phStep = (target = 7.4) => {
+    if (ph < target - 0.05) return step('Subir pH com barrilha',
+      formatRange(sodaAshRangeGrams(volume, ph, ta, target)),
+      `Faixa estimada para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')} (depende da alcalinidade e da marca). Aplique 1/3 a 1/2 da faixa, circule e reteste.`,
+      'Circular 1–2h e retestar');
+    if (ph > target + 0.05) return step('Baixar pH com redutor/ácido',
+      formatRange(acidForPhRangeMl(volume, ph, ta, target), 'mL'),
+      `Faixa estimada para sair de ${String(ph).replace('.', ',')} rumo a ${String(target).replace('.', ',')}. Aplique metade da faixa baixa, circule e reteste. O ácido também baixa a alcalinidade.`,
+      'Circular 1–2h e retestar');
+    return step('pH OK', '', `${String(ph).replace('.', ',')} está no alvo.`, '');
+  };
+  const chlorineStep = (target, label) => step(label,
+    formatAmount(chlorineProductGrams(volume, fc, target, conc)),
+    `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
+    target >= 10 ? 'Sem banhistas; retestar no dia seguinte e só usar com cloro < 5 ppm' : 'Circular 1–2h; retestar antes do banho');
+
+  if (green) {
+    steps.push(step('1. Limpeza física e escovação', '', 'Peneire, escove paredes e fundo. Alga grudada na parede não morre só com produto.', ''));
+    steps.push(phStep(7.1));
+    steps.push(chlorineStep(darkGreen ? 20 : 10, '2. Supercloração (matar as algas)'));
+    steps.push(step('3. Algicida de choque sem cobre',
+      `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.max), 'mL')}`,
+      'Faixa de referência — a dose de choque varia muito por marca, vale o rótulo. Respeite o intervalo do cloro indicado na embalagem (costuma ser 8–12h).',
+      'Esperar o intervalo do rótulo após o cloro'));
+    steps.push(step('4. Decantar a sujeira morta',
+      `Clarificante ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierDecantMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierDecantMl.max), 'mL')} OU sulfato ${formatAmount(doseByVolume(volume, LABEL_DOSES.aluminumSulfateG))} + barrilha ${formatAmount(doseByVolume(volume, LABEL_DOSES.sodaAshWithSulfateG))}`,
+      'Com sulfato: pH entre 7,2–7,8 antes, baldes separados, bomba desligada na aplicação. Não mire pH 8,2 sem o rótulo mandar.',
+      'Repouso 6–12h, sem ninguém na água'));
+    steps.push(step('5. Aspirar drenando e completar a água', '', 'Válvula em DRENAR, aspire o fundo devagar e reponha a água. Retrolave o filtro depois.', ''));
+    steps.push(step('6. Fechar a química (alcalinidade por último)', '', 'Agora sim, com água limpa:', ''));
+    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
+  } else if (cloudy) {
+    steps.push(step('1. Retrolavar o filtro', '', 'RETROLAVAR 2–3 min até o visor clarear, PRÉ-FILTRAR 30s, voltar para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
+    steps.push(alkalinityStep(), phStep(7.4));
+    steps.push(step('2. Clarificante para água turva',
+      `${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.max), 'mL')}`,
+      'Dilua em balde e distribua. Para decantar, alguns rótulos pedem dose maior — confira a embalagem.',
+      'Recircular 1–2h, repouso 6–12h e aspirar drenando'));
+    steps.push(chlorineStep(2.5, '3. Cloro de manutenção'));
+  } else {
+    steps.push(step('1. Limpeza física', '', 'Peneirar, limpar bordas com limpa-bordas neutro, escovar e aspirar em FILTRAR.', ''));
+    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, '2. Cloro de manutenção'));
+    steps.push(step('3. Algicida de manutenção (semanal)',
+      `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.max), 'mL')}`,
+      'Preferir livre de cobre. Respeite o intervalo do cloro do rótulo (8–12h).', ''));
+    steps.push(step('4. Clarificante de manutenção',
+      formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierMaintenanceMl), 'mL'),
+      'Dose leve semanal como auxiliar de filtração.', 'Filtrar 6–8h'));
+  }
+
+  const status = [
+    chip('pH', String(ph).replace('.', ','), ph >= 7.2 && ph <= 7.6),
+    chip('Alcalinidade', `${ta} ppm`, ta >= 80 && ta <= 120),
+    chip('Cloro livre', `${String(fc).replace('.', ',')} ppm`, fc >= 1 && fc <= 3, fc > 3 && fc <= 5),
+    cya !== null ? chip('Cianúrico', `${cya} ppm`, cya >= 30 && cya <= 50, cya > 50 && cya <= 70) : '',
+  ].join('');
+
+  out.innerHTML = `<div class="recipe">
+    <h3>🧾 Receita para ${volume.toLocaleString('pt-BR')} litros</h3>
+    <div class="status">${status}</div>
+    ${alerts.join('')}${steps.join('')}
+    <button class="copy" id="copyRecipe">📋 Copiar receita (WhatsApp)</button>
+  </div>`;
+
+  $('copyRecipe').addEventListener('click', async () => {
+    const text = out.innerText.replace('📋 Copiar receita (WhatsApp)', '').trim();
+    try { await navigator.clipboard.writeText(text); $('copyRecipe').textContent = '✅ Copiado!'; }
+    catch { $('copyRecipe').textContent = 'Selecione e copie o texto acima'; }
+  });
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('calculate').addEventListener('click', calculate);
+calculate();
