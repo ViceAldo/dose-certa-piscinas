@@ -225,6 +225,9 @@
         <div id="client-form" hidden>
         <div class="grid">
           <label>Nome do cliente<input id="client-name" type="text" placeholder="Ex.: Dona Maria"></label>
+          <label>Tipo de cliente
+            <select id="client-type"><option value="pessoa">👤 Pessoa</option><option value="empresa">🏢 Empresa / condomínio</option></select>
+          </label>
           <label>WhatsApp (com DDD)<input id="client-phone" type="tel" placeholder="Ex.: 16999998888"></label>
           <label>Endereço<input id="client-address" type="text" placeholder="Rua, número, bairro"></label>
           <label>Volume da piscina (litros)<input id="client-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
@@ -270,6 +273,12 @@
           <button id="save-templates-btn" class="primary">Salvar minhas mensagens</button>
           <p id="templates-status" class="note"></p>
         </details>
+        <div class="grid">
+          <label>🔎 Pesquisar cliente<input id="client-search" type="search" placeholder="Nome, endereço ou telefone"></label>
+          <label>Filtrar por tipo
+            <select id="client-filter"><option value="">Todos</option><option value="pessoa">👤 Pessoa</option><option value="empresa">🏢 Empresa / condomínio</option></select>
+          </label>
+        </div>
         <div id="clients-list"></div>
         <div id="client-detail"></div>
       </div>
@@ -429,6 +438,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=11"></script>
-  <script type="module" src="assets/js/firebase.js?v=37"></script>
+  <script type="module" src="assets/js/firebase.js?v=38"></script>
 </body>
 </html>

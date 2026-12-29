@@ -182,9 +182,13 @@ async function loadClients() {
   $('drain-target').innerHTML = '<option value="">🏊 Minha piscina / volume da calculadora</option>' +
     clients.map((c) => `<option value="${c.id}">👥 Cliente: ${esc(c.name)}</option>`).join('');
   if (!clients.length) { box.innerHTML = '<p class="note">Nenhum cliente ainda. Cadastre o primeiro acima.</p>'; return; }
-  box.innerHTML = clients.map((c) => `
+  const term = ($('client-search').value || '').toLowerCase();
+  const typeFilter = $('client-filter').value;
+  const visible = clients.filter((c) => (!typeFilter || (c.type || 'pessoa') === typeFilter) &&
+    (!term || `${c.name} ${c.address || ''} ${c.phone || ''}`.toLowerCase().includes(term)));
+  box.innerHTML = (visible.length ? '' : '<p class="note">Nenhum cliente encontrado com esse filtro.</p>') + visible.map((c) => `
     <div class="client-item">
-      <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}${c.time ? ` às ${esc(c.time)}` : ''}` : ''}
+      <strong>${c.type === 'empresa' ? '🏢' : '👤'} ${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}${c.time ? ` às ${esc(c.time)}` : ''}` : ''}
       <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[c.shape]}` : ''}${c.chlorineType ? ` · cloro ${c.chlorineType}%` : ''}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
@@ -249,7 +253,7 @@ async function clientAction(act, id) {
   }
   if (act === 'edit') {
     editingClientId = id;
-    $('client-name').value = c.name || ''; $('client-phone').value = c.phone || '';
+    $('client-name').value = c.name || ''; $('client-type').value = c.type || 'pessoa'; $('client-phone').value = c.phone || '';
     $('client-address').value = c.address || ''; $('client-volume').value = c.volume || '';
     $('client-price').value = c.price || ''; $('client-note').value = c.note || '';
     $('client-day').value = c.day || ''; $('client-time').value = c.time || '';
@@ -283,7 +287,7 @@ async function clientAction(act, id) {
       const box = document.createElement('div');
       box.className = 'invite-card';
       box.innerHTML = `<h3>Convide quem você quiser 🏊</h3>
-        <p>Mande este código — ou o link — para quem acompanha a piscina de <strong>${esc(c.name)}</strong>: síndico, morador, família. O mesmo código serve para todo mundo entrar, enquanto estiver ativo, e se atualiza sozinho a cada visita salva.</p>
+        <p>Mande este código — ou o link — para quem acompanha a piscina de <strong>${c.type === 'empresa' ? '🏢' : '👤'} ${esc(c.name)}</strong>: síndico, morador, família. O mesmo código serve para todo mundo entrar, enquanto estiver ativo, e se atualiza sozinho a cada visita salva.</p>
         <div class="invite-code">${code}</div>
         <p class="invite-valid">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}` : 'Sem prazo para expirar'}</p>
         <button class="invite-share" data-share>Compartilhar convite</button>
@@ -325,7 +329,7 @@ $('add-client-btn').addEventListener('click', async () => {
   const name = $('client-name').value.trim();
   if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
   const data = {
-    name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
+    name, type: $('client-type').value, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
     volume: num('client-volume') || null, day: $('client-day').value, time: $('client-time').value || '',
     price: num('client-price') || null, note: $('client-note').value.trim(),
     chlorineType: num('client-chlorine'), shape: clientShape, dimA: num('client-dimA') || null, dimB: num('client-dimB') || null, dimC: num('client-dimC') || null,
@@ -597,3 +601,6 @@ $('invite-code-btn').addEventListener('click', () => {
   const code = $('invite-code-input').value.trim().toUpperCase();
   if (code) location.search = `?ver=${encodeURIComponent(code)}`;
 });
+
+$('client-search').addEventListener('input', loadClients);
+$('client-filter').addEventListener('change', loadClients);
