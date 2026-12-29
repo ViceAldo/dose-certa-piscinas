@@ -57,7 +57,7 @@ function calculate(scroll = false) {
   const alerts = [];
 
   if (cya !== null && cya > 70) {
-    alerts.push(`<div class="alert danger"><strong>Cianúrico alto (${cya} ppm):</strong> o cloro fica “travado”. Drene cerca de <strong>${Math.round(cyaDilutionPercent(cya, 40))}%</strong> da água e reponha com água nova para voltar a ~40 ppm. Depois prefira cloro sem cianúrico.</div>`);
+    alerts.push(`<div class="alert danger"><strong>Cianúrico alto (${cya} ppm):</strong> o cloro fica “travado”. Drene cerca de <strong>${Math.round(cyaDilutionPercent(cya, 40))}%</strong> da água e reponha com água nova para voltar a ~40 ppm. Depois prefira cloro sem cianúrico. <a href="#drenar">Veja como drenar com segurança ↓</a></div>`);
   }
   if (cya !== null && cya >= 30) {
     alerts.push(`<div class="alert warn">Com cianúrico em ${cya} ppm, o cloro livre mínimo recomendado é ~<strong>${minFreeChlorineForCya(cya).toFixed(1).replace('.', ',')} ppm</strong> (regra dos 7,5%).</div>`);

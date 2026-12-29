@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=8" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -24,6 +24,7 @@
         <a href="#faixas">Faixas ideais</a>
         <a href="#diagnostico">Diagnóstico</a>
         <a href="#produtos">Produtos</a>
+        <a href="#drenar">Drenar água</a>
         <a href="#formulas">Fórmulas</a>
         <a href="ebook/">📖 Guia em PDF</a>
       </nav>
@@ -169,8 +170,46 @@
       <p class="note"><strong>Receita do sol:</strong> cianúrico entre 30–50 ppm (se faltar, adicione ácido cianúrico uma vez: 1 g/1.000 L sobe 1 ppm) + hipoclorito de cálcio na rotina e no choque, aplicado no fim da tarde. Assim o guarda-sol fica no tamanho certo pra sempre.</p>
     </section>
 
+    <section id="drenar" class="card">
+      <h2>5. Drenar água: quando precisa e como fazer</h2>
+      <p class="note">Tem coisa que <strong>nenhum produto tira</strong> da água: cianúrico alto, dureza cálcica alta e excesso de sais só saem <strong>diluindo</strong> — tirando parte da água e completando com água nova. É como suco forte demais: não adianta mexer, tem que botar mais água.</p>
+      <h3>Quanto trocar? A conta é uma só</h3>
+      <p class="note"><strong>Trocar = (1 − alvo ÷ atual) × 100%</strong> da água. Exemplos mirando cianúrico em 40 ppm:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cianúrico hoje</th><th>Trocar da água</th><th>Numa piscina de 30.000 L</th><th>Baixou o nível cerca de*</th></tr></thead>
+        <tbody>
+          <tr><td>60 ppm</td><td>33%</td><td>10.000 L</td><td>45 cm</td></tr>
+          <tr><td>80 ppm</td><td>50%</td><td>15.000 L</td><td>70 cm</td></tr>
+          <tr><td>100 ppm</td><td>60%</td><td>18.000 L</td><td>85 cm</td></tr>
+          <tr><td>150 ppm</td><td>73%</td><td>22.000 L</td><td>1,0 m</td></tr>
+          <tr><td>200 ppm</td><td>80%</td><td>24.000 L</td><td>1,1 m</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">*Numa piscina com 1,4 m de profundidade média. A calculadora já faz essa conta pra você quando o cianúrico passa de 70.</p>
+      <h3>Passo a passo seguro</h3>
+      <ol class="steps">
+        <li><strong>Meça e marque:</strong> com fita adesiva na borda, marque até onde o nível tem que baixar (use a tabela acima).</li>
+        <li><strong>Desligue a bomba</strong> antes de mexer na válvula. Nunca mude a alavanca com a bomba ligada.</li>
+        <li><strong>Válvula em DRENAR</strong> (ou “esgoto/waste”): a água sai sem passar pelo filtro. Abra o registro do ralo de fundo, se tiver.</li>
+        <li><strong>Ligue e acompanhe:</strong> fique de olho no nível e na marca. Não saia de perto — bomba trabalhando sem água queima.</li>
+        <li><strong>Chegou na marca:</strong> desligue a bomba, volte a válvula para FILTRAR.</li>
+        <li><strong>Complete com água nova</strong> até o nível normal (meio do skimmer/coadeira).</li>
+        <li><strong>Retrolave o filtro</strong> e circule a água por algumas horas.</li>
+        <li><strong>Teste tudo de novo</strong> e rebalanceie na ordem: alcalinidade → pH → cloro. A água nova muda todos os números.</li>
+      </ol>
+      <h3>Cuidados que evitam prejuízo</h3>
+      <ul>
+        <li><strong>Nunca esvazie a piscina inteira</strong> sem orientação: piscina de vinil enruga e sai do lugar; de fibra pode “flutuar” e rachar se o lençol freático estiver alto, principalmente depois de chuva.</li>
+        <li>Precisa trocar muito (mais de 60%)? Faça <strong>em duas etapas</strong>: troque metade, complete, circule, teste e repita se precisar.</li>
+        <li>Evite drenar em dia de chuva forte ou com o solo encharcado.</li>
+        <li>Confira para onde a água vai: ralo da rua, quintal ou rede de esgoto conforme a regra da sua cidade. Água com muito cloro: espere o cloro baixar antes de jogar em planta ou grama.</li>
+        <li>Depois de diluir, <strong>troque o tipo de cloro</strong> para hipoclorito de cálcio, senão o cianúrico sobe de novo em poucos meses.</li>
+      </ul>
+      <p class="note">A mesma diluição serve para <strong>dureza cálcica acima de 400 ppm</strong> (mirar ~300) e para água “velha” que não responde mais a produto nenhum.</p>
+    </section>
+
     <section id="formulas" class="card">
-      <h2>5. Fórmulas conferidas</h2>
+      <h2>6. Fórmulas conferidas</h2>
       <ul class="formulas">
         <li><strong>Volume retangular:</strong> comprimento × largura × profundidade média × 1.000</li>
         <li><strong>Volume redonda/oval:</strong> diâmetro × diâmetro × profundidade média × 785</li>
@@ -198,6 +237,6 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=7"></script>
+  <script type="module" src="assets/js/app.js?v=8"></script>
 </body>
 </html>
