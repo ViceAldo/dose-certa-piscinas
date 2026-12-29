@@ -650,3 +650,5 @@ $('add-template-btn').addEventListener('click', async () => {
 });
 
 document.querySelector('.menu-links a[href="#duvidas"]').addEventListener('click', () => toggleMenu(false));
+
+$('duvidas-back').addEventListener('click', () => { $('duvidas').hidden = true; document.body.style.overflow = ''; });
