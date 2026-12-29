@@ -178,7 +178,7 @@ document.querySelectorAll('.menu-links a').forEach((a) => a.addEventListener('cl
 const openPoolScreen = (e) => { if (e) e.preventDefault(); toggleMenu(false); $('historico').hidden = false; document.body.style.overflow = 'hidden'; };
 const closePoolScreen = () => { $('historico').hidden = true; document.body.style.overflow = ''; };
 $('open-my-pool').addEventListener('click', openPoolScreen);
-$('open-clients').addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('clientes').hidden = false; document.body.style.overflow = 'hidden'; loadClients(); });
+$('open-clients').addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('clientes').hidden = false; document.body.style.overflow = 'hidden'; document.querySelector('#clients-tabs a[data-ctab="lista"]').click(); loadClients(); });
 $('clients-back').addEventListener('click', () => { $('clientes').hidden = true; document.body.style.overflow = ''; });
 $('pool-back').addEventListener('click', closePoolScreen);
 
