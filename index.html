@@ -147,7 +147,10 @@
           <label>Observação (opcional)<input id="save-note" type="text" placeholder="Ex.: choveu a semana toda, muita folha"></label>
           <label>Valor cobrado R$ (opcional)<input id="save-price" type="number" min="0" step="0.01" placeholder="Ex.: 80"></label>
         </div>
-        <button id="save-test-btn" class="primary">Salvar no meu histórico</button>
+        <label>Salvar para quem?
+          <select id="save-target"><option value="">🏊 Meu histórico (minha piscina)</option></select>
+        </label>
+        <button id="save-test-btn" class="primary">Salvar</button>
         <p id="save-status" class="note"></p>
       </div>
     </section>
@@ -383,6 +386,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=10"></script>
-  <script type="module" src="assets/js/firebase.js?v=18"></script>
+  <script type="module" src="assets/js/firebase.js?v=19"></script>
 </body>
 </html>

@@ -65,10 +65,17 @@ async function saveTest() {
     recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
     note: $('save-note').value.trim(), price: num('save-price') || null,
   };
-  await savePoolProfile();
-  await addDoc(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), test);
-  setSaveStatus('✅ Teste salvo no seu histórico!');
-  loadHistory();
+  const target = $('save-target').value;
+  if (target) {
+    await addDoc(collection(db, 'users', user.uid, 'clients', target, 'visits'), test);
+    const c = clients.find((x) => x.id === target);
+    setSaveStatus(`✅ Visita salva no histórico de ${c ? c.name : 'cliente'}!`);
+  } else {
+    await savePoolProfile();
+    await addDoc(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), test);
+    setSaveStatus('✅ Teste salvo no seu histórico!');
+    loadHistory();
+  }
 }
 
 async function loadHistory() {
@@ -124,7 +131,7 @@ onAuthStateChanged(auth, async (u) => {
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
     renderPoolData(null);
-    try { await loadPoolProfile(); await loadHistory(); }
+    try { await loadPoolProfile(); await loadHistory(); await loadClients(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
 });
@@ -167,6 +174,8 @@ async function loadClients() {
   $('clients-status').textContent = '';
   const snap = await getDocs(collection(db, 'users', user.uid, 'clients'));
   clients = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  $('save-target').innerHTML = '<option value="">🏊 Meu histórico (minha piscina)</option>' +
+    clients.map((c) => `<option value="${c.id}">👥 Cliente: ${esc(c.name)}</option>`).join('');
   if (!clients.length) { box.innerHTML = '<p class="note">Nenhum cliente ainda. Cadastre o primeiro acima.</p>'; return; }
   box.innerHTML = clients.map((c) => `
     <div class="client-item">
@@ -174,7 +183,6 @@ async function loadClients() {
       <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.shape ? ` · ${{rect:'retangular',square:'quadrada',round:'redonda',oval:'oval'}[c.shape]}` : ''}${c.chlorineType ? ` · cloro ${c.chlorineType}%` : ''}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
-        <button data-act="save" data-id="${c.id}">💾 Salvar visita de hoje</button>
         <button data-act="hist" data-id="${c.id}">📒 Histórico</button>
         <button data-act="edit" data-id="${c.id}">✏️ Editar</button>
         ${c.phone ? `<a target="_blank" rel="noopener" href="https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent('Olá ' + c.name + '! Passei hoje para cuidar da sua piscina. Segue o relatório da visita:\n\n' + $('result').innerText.replace('📋 Copiar receita', '').trim())}">💬 WhatsApp</a>` : ''}
