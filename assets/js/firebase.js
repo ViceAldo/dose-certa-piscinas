@@ -99,7 +99,7 @@ async function loadHistory() {
   box.innerHTML = [...byMonth.entries()].map(([month, tests]) => `
     <h3 class="history-month">📅 ${month}</h3>
     ${tests.map((t) => `
-      <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="export-check" data-export-id="${t.id}"> Selecionar p/ exportar</label>
+      <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${t.id}"> Selecionar p/ exportar</label>
         <strong>${t.date.split('-').reverse().join('/')}${t.time?` às ${t.time}`:''}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
         <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
         ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
@@ -237,7 +237,7 @@ async function clientAction(act, id) {
     const visits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3><div id="client-metrics"></div>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><label class="export-label"><input type="checkbox" class="export-check" data-export-id="${d.id}"> Selecionar p/ exportar</label><strong>${v.date.split('-').reverse().join('/')}${v.time?` às ${v.time}`:''}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div><button class="history-del" data-del-visit="${d.id}" title="Excluir este registro">🗑️</button></div>`; }).join(''));
     renderMetrics($('client-metrics'), visits, c.name);
     $('client-detail').querySelectorAll('[data-del-visit]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -514,6 +514,8 @@ function metricsHTML(tests) {
     <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico de pH e cloro ao longo do tempo">
       <polyline points="${pts('ph',6.5,8.5)}" fill="none" stroke="#0284c7" stroke-width="2.5"/>
       <polyline points="${pts('chlorine',0,5)}" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+      ${pts('ph',6.5,8.5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#0284c7"/>`;}).join('')}
+      ${pts('chlorine',0,5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#16a34a"/>`;}).join('')}
     </svg>
     <p class="note">🔵 pH ao longo do tempo · 🟢 Cloro livre ao longo do tempo</p>
     <div class="table-wrap"><table><thead><tr><th>Data</th><th>Água</th><th>pH</th><th>Alcal.</th><th>Cloro</th><th>Cianúr.</th><th>Dureza</th><th>Valor</th></tr></thead><tbody>

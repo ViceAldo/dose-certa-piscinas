@@ -202,3 +202,8 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 .invite-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .invite-actions button{flex:1;min-width:130px;background:transparent;color:#e0f2fe;border:1.5px solid #0369a1;border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
 .invite-card a{color:#7dd3fc;word-break:break-all}
+
+.export-label{display:inline-flex!important;gap:8px;align-items:center;font-weight:600;margin-bottom:6px}
+.export-label input{width:20px;height:20px}
+.metrics table{font-size:.82rem}
+.metrics th,.metrics td{padding:6px 5px;white-space:nowrap}
