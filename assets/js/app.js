@@ -9,8 +9,13 @@ const $ = (id) => document.getElementById(id);
 const num = (id) => parseFloat(String($(id).value).replace(',', '.')) || 0;
 
 $('shape').addEventListener('change', () => {
-  const show = Boolean($('shape').value);
-  document.querySelectorAll('.shape-field').forEach((el) => { el.hidden = !show; });
+  const shape = $('shape').value;
+  document.querySelectorAll('.shape-field').forEach((el) => { el.hidden = !shape; });
+  // Redonda só tem um diâmetro: esconde o segundo campo e renomeia os rótulos.
+  $('dimB-field').hidden = !shape || shape === 'round';
+  $('dimA-label').textContent = shape === 'round' ? 'Diâmetro (m)'
+    : shape === 'oval' ? 'Diâmetro maior (m)' : 'Comprimento (m)';
+  $('dimB-label').textContent = shape === 'oval' ? 'Diâmetro menor (m)' : 'Largura (m)';
   updateVolumeFromShape();
 });
 ['dimA', 'dimB', 'dimC'].forEach((id) => $(id).addEventListener('input', updateVolumeFromShape));
