@@ -665,3 +665,10 @@ $('add-template-btn').addEventListener('click', async () => {
 document.querySelector('.menu-links a[href="#duvidas"]').addEventListener('click', () => toggleMenu(false));
 
 $('duvidas-back').addEventListener('click', () => { $('duvidas').hidden = true; document.body.style.overflow = ''; });
+
+document.querySelector('.menu-links a[href="#calculadora"]').addEventListener('click', (e) => {
+  e.preventDefault(); toggleMenu(false);
+  ['faixas','diagnostico','produtos','drenar','duvidas','historico','clientes','entrar-codigo'].forEach((s) => { const el = $(s); if (el) el.hidden = true; });
+  document.body.style.overflow = '';
+  $('calculadora').scrollIntoView({ behavior: 'smooth' });
+});
