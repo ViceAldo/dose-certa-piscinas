@@ -281,8 +281,31 @@ async function clientAction(act, id) {
     try {
       const { code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
       const box = document.createElement('div');
-      box.className = 'share-box';
-      box.innerHTML = `🔗 Convite somente leitura para <strong>${esc(c.name)}</strong><br>Código: <strong style="font-size:1.3em;letter-spacing:1px">${code}</strong><br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <button data-copy="${code}">📋 Copiar código</button><br><span class="note">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}.` : 'Sem prazo para expirar.'} Quem tiver o link ou o código vê o histórico e as métricas, sem poder editar. O convite se atualiza sozinho a cada visita salva. Gere um novo só para fechar o acesso antigo.</span>`;
+      box.className = 'invite-card';
+      box.innerHTML = `<h3>Convide quem você quiser 🏊</h3>
+        <p>Mande este código — ou o link — para quem acompanha a piscina de <strong>${esc(c.name)}</strong>: síndico, morador, família. O mesmo código serve para todo mundo entrar, enquanto estiver ativo, e se atualiza sozinho a cada visita salva.</p>
+        <div class="invite-code">${code}</div>
+        <p class="invite-valid">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}` : 'Sem prazo para expirar'}</p>
+        <button class="invite-share" data-share>Compartilhar convite</button>
+        <div class="invite-actions">
+          <button data-copy="${link}">Copiar link</button>
+          <button data-copy="${code}">Copiar código</button>
+          <button data-new>Gerar código novo</button>
+          <button data-cancel>Cancelar convite</button>
+        </div>
+        <p style="margin-top:10px"><a href="${link}" target="_blank">${link}</a></p>`;
+      box.querySelector('[data-share]').addEventListener('click', async () => {
+        const text = `Acompanhe a piscina de ${c.name} pelo Dose Certa Piscinas. Código: ${code} · Link: ${link}`;
+        if (navigator.share) { try { await navigator.share({ title: 'Convite Dose Certa Piscinas', text, url: link }); } catch(e) {} }
+        else { navigator.clipboard.writeText(text); box.querySelector('[data-share]').textContent = '✅ Convite copiado!'; }
+      });
+      box.querySelector('[data-new]').addEventListener('click', () => { box.remove(); clientAction('share', id); });
+      box.querySelector('[data-cancel]').addEventListener('click', async () => {
+        if (!confirm('Cancelar este convite? Quem tem o link/código perde o acesso.')) return;
+        await deleteDoc(doc(db, 'shares', code));
+        await setDoc(doc(db, 'users', user.uid, 'clients', id), { shareCode: null }, { merge: true });
+        box.innerHTML = '<h3>Convite cancelado</h3><p>O link e o código antigos não funcionam mais.</p>';
+      });
       document.getElementById(`wa-menu-${id}`).parentElement.appendChild(box);
       box.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✅ Copiado!'; }));
     } catch (e) {
@@ -568,3 +591,8 @@ function exportCSV(title, tests) {
   a.download = `planilha-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.csv`;
   a.click(); URL.revokeObjectURL(a.href);
 }
+
+$('invite-code-btn').addEventListener('click', () => {
+  const code = $('invite-code-input').value.trim().toUpperCase();
+  if (code) location.search = `?ver=${encodeURIComponent(code)}`;
+});

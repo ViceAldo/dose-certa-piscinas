@@ -193,3 +193,12 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 #history-tools,#client-metrics{max-width:100%;overflow:hidden}
 
 .pool-screen{height:100dvh;min-height:100dvh;overscroll-behavior:contain;background:#eef7fb}
+
+.invite-card{margin-top:12px;padding:18px;border-radius:18px;background:linear-gradient(160deg,#082f49,#0c4a6e);color:#e0f2fe;text-align:left}
+.invite-card h3{color:#7dd3fc;margin:0 0 8px}
+.invite-code{border:2px dashed #38bdf8;border-radius:14px;padding:16px;text-align:center;font-size:1.7rem;font-weight:800;letter-spacing:2px;color:#fff;background:rgba(255,255,255,.06);margin:12px 0}
+.invite-valid{text-align:center;color:#bae6fd;margin:0 0 12px}
+.invite-card .invite-share{width:100%;background:#0ea5e9;color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;cursor:pointer}
+.invite-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.invite-actions button{flex:1;min-width:130px;background:transparent;color:#e0f2fe;border:1.5px solid #0369a1;border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+.invite-card a{color:#7dd3fc;word-break:break-all}
