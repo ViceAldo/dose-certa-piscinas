@@ -636,6 +636,10 @@ function renderMetrics(box, tests, title) {
     const open = body.hidden;
     box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((b) => { b.hidden = true; b.style.display = 'none'; });
     body.hidden = !open; body.style.display = open ? '' : 'none';
+    box.querySelectorAll('[data-toggle-metrics],[data-toggle-export]').forEach((b) => {
+      b.textContent = b.textContent.replace(/[▾▴]$/, '▾');
+    });
+    if (open && btn) btn.textContent = btn.textContent.replace(/▾$/, '▴');
   };
   const mBtn = box.querySelector('[data-toggle-metrics]');
   if (mBtn) mBtn.addEventListener('click', () => toggle('[data-metrics-body]', mBtn));
@@ -643,6 +647,7 @@ function renderMetrics(box, tests, title) {
   if (eBtn) eBtn.addEventListener('click', () => toggle('[data-export-body]', eBtn));
   box.querySelectorAll('[data-recolher]').forEach((b) => b.addEventListener('click', () => {
     box.querySelectorAll('[data-metrics-body],[data-export-body]').forEach((x) => { x.hidden = true; x.style.display = 'none'; });
+    box.querySelectorAll('[data-toggle-metrics],[data-toggle-export]').forEach((b) => { b.textContent = b.textContent.replace(/[▾▴]$/, '▾'); });
   }));
   const selected = () => {
     const ids = [...document.querySelectorAll('.export-check:checked')].map((c) => c.dataset.exportId);
