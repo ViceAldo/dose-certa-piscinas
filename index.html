@@ -227,7 +227,12 @@
         <h2>👥 Meus clientes (modo profissional)</h2>
         <p class="note">Cadastre cada cliente com a piscina dele. Na visita, toque em “Usar na calculadora”, digite o teste, confira a receita e salve a visita no histórico do cliente. Depois dá pra mandar o relatório no WhatsApp dele.</p>
         <p id="clients-status" class="note"></p>
-        <div id="earnings" class="save-bar"></div>
+        <nav class="tabs" id="clients-tabs">
+          <a href="#" data-ctab="lista">👥 Clientes</a>
+          <a href="#" data-ctab="ganhos">💰 Ganhos</a>
+          <a href="#" data-ctab="mensagens">💬 Mensagens</a>
+        </nav>
+        <div id="earnings" class="save-bar" hidden></div>
         <button id="show-client-form" class="primary">➕ Adicionar novo cliente</button>
         <div id="client-form" hidden>
         <div class="grid">
@@ -270,7 +275,7 @@
         <p id="client-volume-calc" class="note"></p>
         <button id="add-client-btn" class="primary">Salvar cliente</button>
         </div>
-        <details class="glossary" id="templates-box">
+        <details class="glossary" id="templates-box" hidden>
           <summary>💬 Minhas mensagens prontas de WhatsApp</summary>
           <p class="note">Escreva do seu jeito. Use <strong>{cliente}</strong> para o nome dele, <strong>{dia}</strong> para o dia da visita, <strong>{horario}</strong> para o horário e <strong>{receita}</strong> para o relatório do teste. Fica salvo na sua conta.</p>
           <label>⏰ Lembrete da visita<textarea id="tpl-lembrete" rows="2"></textarea></label>
@@ -462,6 +467,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=19"></script>
-  <script type="module" src="assets/js/firebase.js?v=52"></script>
+  <script type="module" src="assets/js/firebase.js?v=53"></script>
 </body>
 </html>

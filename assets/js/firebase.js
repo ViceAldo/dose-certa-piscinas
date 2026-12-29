@@ -697,3 +697,17 @@ async function renderEarnings() {
     <p>Cobrado nas visitas deste mês: <strong>${brl(monthTotal)}</strong> em ${visitsCount} visita${visitsCount!==1?'s':''} registrada${visitsCount!==1?'s':''}</p>
     <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita.</p>`;
 }
+
+document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const tab = a.dataset.ctab;
+  $('earnings').hidden = tab !== 'ganhos';
+  $('templates-box').hidden = tab !== 'mensagens';
+  if (tab === 'mensagens') $('templates-box').open = true;
+  const showList = tab === 'lista';
+  $('show-client-form').hidden = !showList;
+  $('clients-list').hidden = !showList;
+  $('client-detail').hidden = !showList;
+  document.querySelectorAll('#clientes .grid').forEach((g) => { g.hidden = !showList; });
+  if (!showList) $('client-form').hidden = true;
+}));
