@@ -9,7 +9,8 @@ service cloud.firestore {
     // Convites somente-leitura: qualquer pessoa com o link le; so o dono cria/edita
     match /shares/{token} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.owner;
+      allow create, update: if request.auth != null && request.auth.uid == request.resource.data.owner;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.owner;
     }
   }
 }
