@@ -144,3 +144,6 @@ section[id], #campos, #result { scroll-margin-top: 14px; }
 .client-item{border:1px solid #dbeafe;background:#f8fcfe;border-radius:12px;padding:12px;margin-top:10px}
 .client-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .client-actions button,.client-actions a{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);text-decoration:none}
+
+.save-bar{border:1.5px dashed #7dd3fc;background:#f0f9ff;border-radius:16px;padding:14px;margin-top:14px}
+.history-item{cursor:pointer}

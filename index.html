@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=18" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=19" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -136,20 +136,26 @@
       <button id="calculate" class="primary">Ver a receita 👇</button>
       <p class="note">⚠️ Doses são estimativas a partir das fórmulas conferidas. <strong>O rótulo do seu produto prevalece.</strong> Aplique um produto de cada vez, com a bomba circulando, e reteste antes de completar a dose.</p>
       <div id="result" aria-live="polite"></div>
+      <div id="save-bar" class="save-bar" hidden>
+        <h3>💾 Guardar este teste</h3>
+        <div class="grid">
+          <label>Observação (opcional)<input id="save-note" type="text" placeholder="Ex.: choveu a semana toda, muita folha"></label>
+          <label>Valor cobrado R$ (opcional)<input id="save-price" type="number" min="0" step="0.01" placeholder="Ex.: 80"></label>
+        </div>
+        <button id="save-test-btn" class="primary">Salvar no meu histórico</button>
+        <p id="save-status" class="note"></p>
+      </div>
     </section>
 
 
     <section id="historico" class="pool-screen" hidden>
       <button id="pool-back" class="ghost pool-back">← Voltar</button>
       <h2>📒 Minha piscina e histórico mês a mês</h2>
-      <p class="note">Entre com sua conta Google para salvar o volume da sua piscina e cada teste que fizer. O histórico fica guardado na nuvem, organizado por mês, e você acessa de qualquer celular ou computador. Só você enxerga os seus dados.</p>
+      <p class="note">Aqui ficam os dados da sua piscina e os testes que você salvou, organizados por mês. Toque num teste salvo para carregar aqueles números de volta na calculadora.</p>
       <button id="login-btn" class="primary">Entrar com Google</button>
       <div id="account-box" hidden>
         <p id="account-status" class="note"></p>
-        <div class="account-actions">
-          <button id="save-test-btn" class="primary">💾 Salvar este teste no histórico</button>
-          <button id="logout-btn" class="ghost">Sair</button>
-        </div>
+        <div id="pool-data" class="client-item"></div>
         <div id="history"></div>
       </div>
     </section>
@@ -166,6 +172,8 @@
           <label>WhatsApp (com DDD)<input id="client-phone" type="tel" placeholder="Ex.: 16999998888"></label>
           <label>Endereço<input id="client-address" type="text" placeholder="Rua, número, bairro"></label>
           <label>Volume da piscina (litros)<input id="client-volume" type="number" min="0" placeholder="Ex.: 30000"></label>
+          <label>Mensalidade R$ (opcional)<input id="client-price" type="number" min="0" step="0.01" placeholder="Ex.: 250"></label>
+          <label>Observação do cliente (opcional)<input id="client-note" type="text" placeholder="Ex.: cachorro no quintal, portão azul"></label>
           <label>Dia da visita
             <select id="client-day"><option value="">Sem dia fixo</option><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select>
           </label>
@@ -309,6 +317,6 @@
   </footer>
 
   <script type="module" src="assets/js/app.js?v=9"></script>
-  <script type="module" src="assets/js/firebase.js?v=6"></script>
+  <script type="module" src="assets/js/firebase.js?v=7"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ let user = null;
 const APPEARANCE = { clear: 'Cristalina', cloudy: 'Leitosa', 'green-light': 'Verde clara', 'green-dark': 'Verde escura' };
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
-function setStatus(msg) { $('account-status').textContent = msg; }
+function setStatus(msg) { $('account-status').textContent = msg; const s=$('save-status'); if(s) s.textContent = msg; }
 
 async function loadPoolProfile() {
   const snap = await getDoc(doc(db, 'users', user.uid, 'pools', 'principal'));
@@ -56,6 +56,7 @@ async function saveTest() {
     hardness: $('hardness').value === '' ? null : num('hardness'),
     chlorineType: num('chlorineType'),
     recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
+    note: $('save-note').value.trim(), price: num('save-price') || null,
   };
   await savePoolProfile();
   await addDoc(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), test);
@@ -69,7 +70,7 @@ async function loadHistory() {
   const q = query(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), orderBy('date', 'desc'));
   const snap = await getDocs(q);
   if (snap.empty) {
-    box.innerHTML = '<p class="note">Nenhum teste salvo ainda. Faça um teste, confira a receita e toque em “Salvar este teste”.</p>';
+    box.innerHTML = '<p class="note">Nenhum teste salvo ainda. Na tela principal, depois da receita, toque em “Salvar no meu histórico”.</p>';
     return;
   }
   const byMonth = new Map();
@@ -83,11 +84,18 @@ async function loadHistory() {
   box.innerHTML = [...byMonth.entries()].map(([month, tests]) => `
     <h3 class="history-month">📅 ${month}</h3>
     ${tests.map((t) => `
-      <div class="history-item">
+      <div class="history-item" data-load="${t.id}" title="Toque para carregar na calculadora">
         <strong>${t.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[t.appearance] || t.appearance}
-        <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}</div>
+        <div class="history-nums">pH ${String(t.ph).replace('.', ',')} · Alcalinidade ${t.alkalinity} ppm · Cloro ${String(t.chlorine).replace('.', ',')} ppm${t.cya !== null && t.cya !== undefined ? ` · Cianúrico ${t.cya} ppm` : ''}${t.hardness !== null && t.hardness !== undefined ? ` · Dureza ${t.hardness} ppm` : ''}${t.price ? ` · R$ ${Number(t.price).toFixed(2).replace('.', ',')}` : ''}</div>
+        ${t.note ? `<div class="history-nums">📝 ${esc(t.note)}</div>` : ''}
         <button class="history-del" data-id="${t.id}" title="Excluir este registro">🗑️</button>
       </div>`).join('')}`).join('');
+  const all = [...byMonth.values()].flat();
+  box.querySelectorAll('[data-load]').forEach((el) => el.addEventListener('click', (e) => {
+    if (e.target.closest('.history-del')) return;
+    const t = all.find((x) => x.id === el.dataset.load);
+    if (t) loadIntoCalculator(t);
+  }));
   box.querySelectorAll('.history-del').forEach((btn) => btn.addEventListener('click', async () => {
     await deleteDoc(doc(db, 'users', user.uid, 'pools', 'principal', 'tests', btn.dataset.id));
     loadHistory();
@@ -104,9 +112,11 @@ onAuthStateChanged(auth, async (u) => {
   $('menu-avatar').hidden = !!photo;
   if (photo) $('menu-avatar-img').src = photo;
   $('login-btn').hidden = !!u;
+  $('save-bar').hidden = !u;
   $('account-box').hidden = !u;
   if (u) {
-    setStatus(`Olá, ${u.displayName || u.email}! Sua piscina e seu histórico ficam salvos na sua conta.`);
+    setStatus(`Olá, ${u.displayName || u.email}!`);
+    $('pool-data').innerHTML = `<strong>🏊 Minha piscina</strong><div class="history-nums">${num('volume') ? Number(num('volume')).toLocaleString('pt-BR') + ' litros' : 'volume não informado'} · cloro ${num('chlorineType')}%</div>`;
     try { await loadPoolProfile(); await loadHistory(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
@@ -116,7 +126,6 @@ $('login-btn').addEventListener('click', async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) { setStatus('O login não foi concluído. Toque de novo para tentar.'); }
 });
-$('logout-btn').addEventListener('click', () => signOut(auth));
 $('save-test-btn').addEventListener('click', async () => {
   try { await saveTest(); }
   catch (e) { setStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
@@ -154,7 +163,7 @@ async function loadClients() {
   box.innerHTML = clients.map((c) => `
     <div class="client-item">
       <strong>${esc(c.name)}</strong>${c.day ? ` · visita ${esc(c.day)}` : ''}
-      <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}</div>
+      <div class="history-nums">${c.volume ? `${Number(c.volume).toLocaleString('pt-BR')} litros` : 'volume não informado'}${c.address ? ` · ${esc(c.address)}` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}${c.price ? ` · mensalidade R$ ${Number(c.price).toFixed(2).replace('.', ',')}` : ''}</div>${c.note ? `<div class="history-nums">📝 ${esc(c.note)}</div>` : ''}
       <div class="client-actions">
         <button data-act="use" data-id="${c.id}">🧪 Usar na calculadora</button>
         <button data-act="save" data-id="${c.id}">💾 Salvar visita de hoje</button>
@@ -180,6 +189,7 @@ async function clientAction(act, id) {
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
       recipe: $('result').innerText.replace('📋 Copiar receita', '').trim(),
+      note: $('save-note').value.trim(), price: num('save-price') || null,
     });
     $('clients-status').textContent = `✅ Visita salva no histórico de ${c.name}.`;
   }
@@ -188,7 +198,11 @@ async function clientAction(act, id) {
     const snap = await getDocs(q);
     $('client-detail').innerHTML = `<h3>📒 Histórico de ${esc(c.name)}</h3>` + (snap.empty
       ? '<p class="note">Nenhuma visita salva ainda.</p>'
-      : snap.docs.map((d) => { const v = d.data(); return `<div class="history-item"><strong>${v.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div></div>`; }).join(''));
+      : snap.docs.map((d) => { const v = d.data(); v._id = d.id; return `<div class="history-item" data-visit="${d.id}" title="Toque para carregar na calculadora"><strong>${v.date.split('-').reverse().join('/')}</strong> · ${APPEARANCE[v.appearance] || v.appearance}<div class="history-nums">pH ${String(v.ph).replace('.', ',')} · Alcalinidade ${v.alkalinity} ppm · Cloro ${String(v.chlorine).replace('.', ',')} ppm</div></div>`; }).join(''));
+    $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', () => {
+      const v = snap.docs.map((d) => d.data()).find((x, i) => snap.docs[i].id === el.dataset.visit);
+      if (v) loadIntoCalculator({ ...v, volume: c.volume });
+    }));
     $('client-detail').scrollIntoView({ behavior: 'smooth' });
   }
   if (act === 'del') {
@@ -203,10 +217,27 @@ $('add-client-btn').addEventListener('click', async () => {
   if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
   await addDoc(collection(db, 'users', user.uid, 'clients'), {
     name, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
-    volume: num('client-volume') || null, day: $('client-day').value, createdAt: serverTimestamp(),
+    volume: num('client-volume') || null, day: $('client-day').value,
+    price: num('client-price') || null, note: $('client-note').value.trim(), createdAt: serverTimestamp(),
   });
-  ['client-name','client-phone','client-address','client-volume'].forEach((i) => { $(i).value = ''; });
+  ['client-name','client-phone','client-address','client-volume','client-price','client-note'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
   $('clients-status').textContent = `✅ Cliente ${name} cadastrado!`;
   loadClients();
 });
+
+function loadIntoCalculator(t) {
+  if (t.volume) $('volume').value = t.volume;
+  if (t.appearance) {
+    $('appearance').value = t.appearance;
+    document.querySelectorAll('.appearance-btn').forEach((b) => b.classList.toggle('selected', b.dataset.value === t.appearance));
+  }
+  $('ph').value = t.ph ?? ''; $('alkalinity').value = t.alkalinity ?? ''; $('chlorine').value = t.chlorine ?? '';
+  $('cya').value = t.cya ?? ''; $('hardness').value = t.hardness ?? '';
+  if (t.chlorineType) $('chlorineType').value = String(t.chlorineType);
+  $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
+  closePoolScreen();
+  $('clientes').hidden = true; document.body.style.overflow = '';
+  $('volume').dispatchEvent(new Event('input'));
+  document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
+}
