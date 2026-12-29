@@ -191,3 +191,5 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 .metrics .table-wrap{overflow-x:auto;max-width:100%}
 .metrics svg{max-width:100%;height:auto;display:block}
 #history-tools,#client-metrics{max-width:100%;overflow:hidden}
+
+.pool-screen{height:100dvh;min-height:100dvh;overscroll-behavior:contain;background:#eef7fb}

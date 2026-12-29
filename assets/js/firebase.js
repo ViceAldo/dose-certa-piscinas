@@ -70,6 +70,7 @@ async function saveTest() {
     await addDoc(collection(db, 'users', user.uid, 'clients', target, 'visits'), test);
     const c = clients.find((x) => x.id === target);
     setSaveStatus(`✅ Visita salva no histórico de ${c ? c.name : 'cliente'}!`);
+    if (c && c.shareCode) { try { await refreshShare(c); } catch(e) {} }
   } else {
     await savePoolProfile();
     await addDoc(collection(db, 'users', user.uid, 'pools', 'principal', 'tests'), test);
@@ -281,7 +282,7 @@ async function clientAction(act, id) {
       const { code, link, expiresAt } = await shareClient(c, daysSel ? Number(daysSel.value) : 0);
       const box = document.createElement('div');
       box.className = 'share-box';
-      box.innerHTML = `🔗 Convite somente leitura para <strong>${esc(c.name)}</strong><br>Código: <strong style="font-size:1.3em;letter-spacing:1px">${code}</strong><br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <button data-copy="${code}">📋 Copiar código</button><br><span class="note">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}.` : 'Sem prazo para expirar.'} Quem tiver o link ou o código vê o histórico e as métricas, sem poder editar. Gere um novo convite para atualizar os dados ou fechar o acesso antigo.</span>`;
+      box.innerHTML = `🔗 Convite somente leitura para <strong>${esc(c.name)}</strong><br>Código: <strong style="font-size:1.3em;letter-spacing:1px">${code}</strong><br><a href="${link}" target="_blank">${link}</a><br><button data-copy="${link}">📋 Copiar link</button> <button data-copy="${code}">📋 Copiar código</button><br><span class="note">${expiresAt ? `Válido até ${new Date(expiresAt).toLocaleDateString('pt-BR')}.` : 'Sem prazo para expirar.'} Quem tiver o link ou o código vê o histórico e as métricas, sem poder editar. O convite se atualiza sozinho a cada visita salva. Gere um novo só para fechar o acesso antigo.</span>`;
       document.getElementById(`wa-menu-${id}`).parentElement.appendChild(box);
       box.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✅ Copiado!'; }));
     } catch (e) {
@@ -514,6 +515,7 @@ async function shareClient(c, days) {
   const part = () => Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
   const code = `${part()}-${part()}-${part().slice(0,2)}`;
   const expiresAt = days ? new Date(Date.now()+days*86400000).toISOString() : null;
+  await setDoc(doc(db,'users',user.uid,'clients',c.id), { shareCode: code }, { merge:true });
   await setDoc(doc(db,'shares',code), { owner:user.uid, clientName:c.name, volume:c.volume||null, day:c.day||'', time:c.time||'', visits, expiresAt, updatedAt:serverTimestamp() });
   return { code, link: `${location.origin}${location.pathname}?ver=${code}`, expiresAt };
 }
@@ -544,3 +546,9 @@ $('menu-code-link').addEventListener('click', (e) => {
   const code = prompt('Digite o código de convite (ex.: ABCD-EFGH-JK):');
   if (code) location.search = `?ver=${encodeURIComponent(code.trim().toUpperCase())}`;
 });
+
+async function refreshShare(c) {
+  const snap = await getDocs(query(collection(db,'users',user.uid,'clients',c.id,'visits'), orderBy('date','desc')));
+  const visits = snap.docs.map(d=>{ const v=d.data(); delete v.createdAt; return v; });
+  await setDoc(doc(db,'shares',c.shareCode), { visits, updatedAt:serverTimestamp() }, { merge:true });
+}
