@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=23" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=24" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -67,14 +67,16 @@
         <label>Volume da piscina (litros)
           <input id="volume" type="number" min="0" step="100" value="30000" inputmode="numeric" />
         </label>
-        <label>Não sabe o volume? Formato
-          <select id="shape">
-            <option value="">— já sei o volume —</option>
-            <option value="rect">Retangular / quadrada</option>
-            <option value="round">Redonda</option>
-            <option value="oval">Oval</option>
-          </select>
-        </label>
+        <div class="wide"><span class="field-label">Não sabe o volume? Toque no formato da piscina</span>
+          <div class="shape-picker main-shape-picker">
+            <button type="button" class="main-shape-btn selected" data-shape=""><span class="shape-icon shape-known">✓</span>Já sei o volume</button>
+            <button type="button" class="main-shape-btn" data-shape="rect"><span class="shape-icon shape-rect"></span>Retangular</button>
+            <button type="button" class="main-shape-btn" data-shape="square"><span class="shape-icon shape-square"></span>Quadrada</button>
+            <button type="button" class="main-shape-btn" data-shape="round"><span class="shape-icon shape-round"></span>Redonda</button>
+            <button type="button" class="main-shape-btn" data-shape="oval"><span class="shape-icon shape-oval"></span>Oval</button>
+          </div>
+          <input type="hidden" id="shape" value="" />
+        </div>
         <label class="shape-field" id="dimA-field" hidden><span id="dimA-label">Comprimento (m)</span>
           <input id="dimA" type="number" min="0" step="0.1" placeholder="8" inputmode="decimal" />
         </label>
@@ -351,7 +353,7 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=9"></script>
+  <script type="module" src="assets/js/app.js?v=10"></script>
   <script type="module" src="assets/js/firebase.js?v=14"></script>
 </body>
 </html>

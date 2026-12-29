@@ -8,16 +8,17 @@ import {
 const $ = (id) => document.getElementById(id);
 const num = (id) => parseFloat(String($(id).value).replace(',', '.')) || 0;
 
-$('shape').addEventListener('change', () => {
-  const shape = $('shape').value;
+function setShape(shape) {
+  $('shape').value = shape;
+  document.querySelectorAll('.main-shape-btn').forEach((b) => b.classList.toggle('selected', b.dataset.shape === shape));
   document.querySelectorAll('.shape-field').forEach((el) => { el.hidden = !shape; });
-  // Redonda só tem um diâmetro: esconde o segundo campo e renomeia os rótulos.
-  $('dimB-field').hidden = !shape || shape === 'round';
+  $('dimB-field').hidden = !shape || shape === 'round' || shape === 'square';
   $('dimA-label').textContent = shape === 'round' ? 'Diâmetro (m)'
-    : shape === 'oval' ? 'Diâmetro maior (m)' : 'Comprimento (m)';
+    : shape === 'oval' ? 'Diâmetro maior (m)' : shape === 'square' ? 'Lado (m)' : 'Comprimento (m)';
   $('dimB-label').textContent = shape === 'oval' ? 'Diâmetro menor (m)' : 'Largura (m)';
   updateVolumeFromShape();
-});
+}
+document.querySelectorAll('.main-shape-btn').forEach((btn) => btn.addEventListener('click', () => setShape(btn.dataset.shape)));
 ['dimA', 'dimB', 'dimC'].forEach((id) => $(id).addEventListener('input', updateVolumeFromShape));
 
 function updateVolumeFromShape() {
@@ -26,6 +27,7 @@ function updateVolumeFromShape() {
   const a = num('dimA'), b = num('dimB'), c = num('dimC');
   let v = 0;
   if (shape === 'rect') v = volumeRectangular(a, b, c);
+  if (shape === 'square') v = volumeRectangular(a, a, c);
   if (shape === 'round') v = volumeRound(a, c);
   if (shape === 'oval') v = volumeOval(a, b, c);
   if (v > 0) $('volume').value = Math.round(v);
