@@ -329,7 +329,9 @@ async function clientAction(act, id) {
       .replaceAll('{receita}', $('result').innerText.replace('📋 Copiar receita', '').trim());
     window.open(`https://wa.me/55${String(c.phone).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
   }
-  if (act === 'share') { closeClientPanels('invite');
+  if (act === 'share') {
+    if (document.querySelector('.invite-card')) { document.querySelectorAll('.invite-card').forEach((el) => el.remove()); return; }
+    closeClientPanels('invite');
     const daysSel = document.getElementById(`share-days-${id}`);
     try {
       let code, link, expiresAt;
@@ -727,17 +729,29 @@ document.getElementById('calculate').addEventListener('click', () => setTimeout(
 async function renderEarnings() {
   const box = $('earnings'); if (!box || !user) return;
   const monthly = clients.reduce((s,c)=>s+(Number(c.monthlyPrice)||0),0);
-  const now = new Date(); let monthTotal = 0, visitsCount = 0;
+  const byMonth = new Map();
   for (const c of clients) {
     const snap = await getDocs(collection(db,'users',user.uid,'clients',c.id,'visits'));
-    snap.docs.forEach((d)=>{ const v=d.data(); const dt=v.date?new Date(v.date):null;
-      if (dt && dt.getMonth()===now.getMonth() && dt.getFullYear()===now.getFullYear()) { monthTotal += Number(v.price)||0; visitsCount++; } });
+    snap.docs.forEach((d)=>{ const v=d.data(); if (!v.date) return;
+      const key = String(v.date).slice(0,7);
+      const cur = byMonth.get(key) || { total:0, count:0 };
+      cur.total += Number(v.price)||0; cur.count++; byMonth.set(key, cur); });
   }
   const brl = (v)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const entries = [...byMonth.entries()].sort().slice(-6);
+  const max = Math.max(1, ...entries.map(([,v])=>v.total));
+  const bars = entries.map(([key,v])=>{
+    const [y,m] = key.split('-');
+    const h = Math.round((v.total/max)*90);
+    return `<div style="flex:1;text-align:center"><div style="font-size:.72rem">${brl(v.total)}</div><div style="height:${h}px;background:#0284c7;border-radius:6px 6px 0 0;margin:4px 6px 0"></div><div style="font-size:.78rem">${MONTHS[Number(m)-1].slice(0,3)}/${y.slice(2)}</div><div class="note" style="font-size:.7rem">${v.count} visita${v.count!==1?'s':''}</div></div>`;
+  }).join('');
+  const totalVisits = entries.reduce((s,[,v])=>s+v.total,0);
+  const totalCount = entries.reduce((s,[,v])=>s+v.count,0);
   box.innerHTML = `<h3>💰 Meus ganhos</h3>
-    <p>Mensalidades dos clientes: <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''})</p>
-    <p>Cobrado nas visitas deste mês: <strong>${brl(monthTotal)}</strong> em ${visitsCount} visita${visitsCount!==1?'s':''} registrada${visitsCount!==1?'s':''}</p>
-    <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita.</p>`;
+    <p>Mensalidades dos clientes: <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''}) · projeção do ano: <strong>${brl(monthly*12)}</strong></p>
+    <p>Cobrado em visitas (últimos ${entries.length} meses com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
+    ${entries.length?`<h4>📊 Cobrado por mês</h4><div style="display:flex;align-items:flex-end;gap:4px">${bars}</div>`:'<p class="note">Nenhuma visita com valor cobrado ainda — salve uma visita com “Valor cobrado” e o gráfico aparece aqui.</p>'}
+    <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita, separado pelo mês da visita.</p>`;
 }
 
 document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('click', (e) => {
