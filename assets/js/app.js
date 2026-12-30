@@ -252,3 +252,13 @@ if (stepRecipe) stepRecipe.addEventListener('click', (e) => {
   out.hidden = false;
   out.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#open-company')) {
+    e.preventDefault();
+    document.getElementById('company-screen').hidden = false;
+  }
+  if (e.target.closest('#company-back')) {
+    document.getElementById('company-screen').hidden = true;
+  }
+});
