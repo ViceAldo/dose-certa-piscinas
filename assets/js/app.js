@@ -8,7 +8,10 @@ import {
 const $ = (id) => document.getElementById(id);
 const num = (id) => parseFloat(String($(id).value).replace(',', '.')) || 0;
 
+let typedVolume = '';
 function setShape(shape) {
+  if (shape && !$('shape').value) typedVolume = $('volume').value;
+  if (!shape && typedVolume) $('volume').value = typedVolume;
   $('shape').value = shape;
   document.querySelectorAll('.main-shape-btn').forEach((b) => b.classList.toggle('selected', b.dataset.shape === shape));
   document.querySelectorAll('.shape-field').forEach((el) => { el.hidden = !shape; });
