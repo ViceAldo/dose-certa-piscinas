@@ -258,8 +258,8 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .pool-screen{padding-bottom:24px}
 
 .hero{position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;left:-50%;bottom:-18px;width:200%;height:36px;background:radial-gradient(circle at 10px -6px,transparent 14px,rgba(255,255,255,.35) 15px);background-size:40px 36px;animation:onda 6s linear infinite;pointer-events:none}
-@keyframes onda{from{transform:translateX(0)}to{transform:translateX(40px)}}
+.hero::after{content:"";position:absolute;left:-50%;bottom:-18px;width:200%;height:36px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%2728%27%20viewBox%3D%270%200%20120%2028%27%3E%3Cpath%20d%3D%27M0%2014%20Q%2015%202%2030%2014%20T%2060%2014%20T%2090%2014%20T%20120%2014%20V28%20H0%20Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C0.35%29%27/%3E%3C/svg%3E") repeat-x;background-size:120px 28px;animation:onda 5s linear infinite;pointer-events:none}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(120px)}}
 .card{animation:sobe .35s ease}
 @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hero::after,.card{animation:none}}
