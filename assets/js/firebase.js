@@ -873,6 +873,7 @@ function renderUsedFields() {
     doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g"></label>`).join('');
 }
 document.getElementById('calculate').addEventListener('click', () => setTimeout(renderUsedFields, 50));
+document.querySelectorAll('#calculadora input, #calculadora select').forEach((el)=>el.addEventListener('input',()=>setTimeout(renderUsedFields,80)));
 
 async function renderEarnings() {
   const box = $('earnings'); if (!box || !user) return;
