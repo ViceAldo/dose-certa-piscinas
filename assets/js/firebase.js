@@ -444,6 +444,9 @@ $('add-client-btn').addEventListener('click', async () => {
   $('clients-status').textContent = `✅ Cliente ${name} salvo!`;
   $('client-form').hidden = true;
   $('show-client-form').textContent = '➕ Adicionar novo cliente';
+  $('clients-list').hidden = false;
+  $('clients-search-grid').hidden = false;
+  $('client-detail').hidden = false;
   loadClients();
 });
 
@@ -489,6 +492,11 @@ $('show-client-form').addEventListener('click', () => {
   const form = $('client-form');
   form.hidden = !form.hidden;
   $('show-client-form').textContent = form.hidden ? '➕ Adicionar novo cliente' : '✕ Fechar cadastro';
+  const adding = !form.hidden && !editingClientId;
+  $('clients-list').hidden = adding;
+  $('clients-search-grid').hidden = adding;
+  $('client-detail').hidden = adding;
+  if (adding) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (!form.hidden) $('client-name').focus();
 });
 
