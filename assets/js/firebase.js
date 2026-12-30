@@ -658,8 +658,8 @@ function exportReport(title, tests) {
     <section class="card">
       <h2>${String(t.date).split('-').reverse().join('/')}${t.time ? ' às ' + esc(t.time) : ''} · ${esc(APPEARANCE[t.appearance] || '')}</h2>
       <div class="nums">
-        <div><span>pH</span><strong>${num(t.ph)}</strong></div>
         <div><span>Alcalinidade</span><strong>${t.alkalinity} ppm</strong></div>
+        <div><span>pH</span><strong>${num(t.ph)}</strong></div>
         <div><span>Cloro livre</span><strong>${num(t.chlorine)} ppm</strong></div>
         ${t.cya != null ? `<div><span>Cianúrico</span><strong>${t.cya} ppm</strong></div>` : ''}
         ${t.hardness != null ? `<div><span>Dureza</span><strong>${t.hardness} ppm</strong></div>` : ''}
