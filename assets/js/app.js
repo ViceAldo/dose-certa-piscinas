@@ -159,8 +159,8 @@ function calculate(scroll = false) {
   }
 
   const status = [
-    chip('pH', String(ph).replace('.', ','), ph >= 7.2 && ph <= 7.6),
     chip('Alcalinidade', `${ta} ppm`, ta >= 80 && ta <= 120),
+    chip('pH', String(ph).replace('.', ','), ph >= 7.2 && ph <= 7.6),
     chip('Cloro livre', `${String(fc).replace('.', ',')} ppm`, fc >= 1 && fc <= 3, fc > 3 && fc <= 5),
     cya !== null ? chip('Cianúrico', `${cya} ppm`, cya >= 30 && cya <= 50, cya > 50 && cya <= 70) : '',
     hardness !== null ? chip('Dureza', `${hardness} ppm`, hardness >= 200 && hardness <= 400, hardness > 400) : '',

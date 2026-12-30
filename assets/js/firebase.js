@@ -631,8 +631,8 @@ function metricsHTML(tests) {
     const x = rows.length===1?150:20+i*(260/(rows.length-1)); const y = 90-((v-min)/(max-min))*75; return `${x.toFixed(0)},${Math.max(8,Math.min(92,y)).toFixed(0)}`;}).filter(Boolean).join(' ');
   return `<div class="metrics">
     <h3>📊 Métricas (${rows.length} registro${rows.length>1?'s':''})</h3><p class="note">A tabelinha de cima é a <strong>média</strong> de todos os registros: soma tudo e divide pela quantidade. Com 1 registro só, a média é ele mesmo. O gráfico mostra como pH e cloro foram mudando visita a visita.</p>
-    <div class="table-wrap"><table><thead><tr><th>Média</th><th>pH</th><th>Alcalinidade</th><th>Cloro</th><th>Cianúrico</th><th>Dureza</th></tr></thead>
-    <tbody><tr><td>Valor</td><td>${fmt(avg('ph'),2)}</td><td>${fmt(avg('alkalinity'),0)} ppm</td><td>${fmt(avg('chlorine'),2)} ppm</td><td>${fmt(avg('cya'),0)} ppm</td><td>${fmt(avg('hardness'),0)} ppm</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Média</th><th>Alcalinidade</th><th>pH</th><th>Cloro</th><th>Cianúrico</th><th>Dureza</th></tr></thead>
+    <tbody><tr><td>Valor</td><td>${fmt(avg('alkalinity'),0)} ppm</td><td>${fmt(avg('ph'),2)}</td><td>${fmt(avg('chlorine'),2)} ppm</td><td>${fmt(avg('cya'),0)} ppm</td><td>${fmt(avg('hardness'),0)} ppm</td></tr></tbody></table></div>
     <svg viewBox="0 0 300 100" style="width:100%;background:#f0f9ff;border-radius:12px;margin-top:8px" role="img" aria-label="Gráfico das métricas ao longo do tempo">
       <polyline points="${pts('ph',6.5,8.5)}" fill="none" stroke="#0284c7" stroke-width="2.5"/>
       ${pts('ph',6.5,8.5).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#0284c7"/>`;}).join('')}
@@ -645,7 +645,7 @@ function metricsHTML(tests) {
       <polyline points="${pts('hardness',0,600)}" fill="none" stroke="#db2777" stroke-width="2.5"/>
       ${pts('hardness',0,600).split(' ').filter(Boolean).map(p=>{const[x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="#db2777"/>`;}).join('')}
     </svg>
-    <p class="note"><span style="color:#0284c7">●</span> pH · <span style="color:#9333ea">●</span> Alcalinidade · <span style="color:#16a34a">●</span> Cloro · <span style="color:#ea580c">●</span> Cianúrico · <span style="color:#db2777">●</span> Dureza — cada linha na sua escala, pra comparar a evolução visita a visita.</p>
+    <p class="note"><span style="color:#0284c7">●</span> Alcalinidade · <span style="color:#9333ea">●</span> pH · <span style="color:#16a34a">●</span> Cloro · <span style="color:#ea580c">●</span> Cianúrico · <span style="color:#db2777">●</span> Dureza — cada linha na sua escala, pra comparar a evolução visita a visita.</p>
     <div class="table-wrap"><table><thead><tr><th>Data</th><th>Água</th><th>pH</th><th>Alcal.</th><th>Cloro</th><th>Cianúr.</th><th>Dureza</th><th>Valor</th></tr></thead><tbody>
     ${rows.map(t=>`<tr><td>${String(t.date).split('-').reverse().join('/')}</td><td>${APPEARANCE[t.appearance]||t.appearance||''}</td><td>${String(t.ph??'').replace('.',',')}</td><td>${t.alkalinity??''}</td><td>${String(t.chlorine??'').replace('.',',')}</td><td>${t.cya??'—'}</td><td>${t.hardness??'—'}</td><td>${t.price?'R$ '+Number(t.price).toFixed(2).replace('.',','):'—'}</td></tr>`).join('')}
     </tbody></table></div></div>`;
@@ -811,7 +811,7 @@ function exportCSV(title, tests) {
   const co = companyProfile || {};
   const head = ['Data','Hora','Água','Alcalinidade (ppm)','pH','Cloro livre (ppm)','Cianúrico (ppm)','Dureza (ppm)','Valor (R$)','Realmente usado','Observação'];
   const trs = rows.map(t=>`<tr>${[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
-    String(t.ph??'').replace('.',','), t.alkalinity??'', String(t.chlorine??'').replace('.',','),
+    t.alkalinity??'', String(t.ph??'').replace('.',','), String(t.chlorine??'').replace('.',','),
     t.cya??'', t.hardness??'', t.price?Number(t.price).toFixed(2).replace('.',','):'',
     t.used||'', t.note||''].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
   const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
