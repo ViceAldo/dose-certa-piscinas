@@ -849,6 +849,8 @@ document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('
   const tab = a.dataset.ctab;
   document.querySelectorAll('#clients-tabs a').forEach((x) => x.classList.toggle('active', x === a));
   $('earnings').hidden = tab !== 'ganhos';
+  $('company-box').hidden = tab !== 'empresa';
+  if (tab === 'empresa') { $('company-status').textContent=''; loadCompany(); }
   $('templates-box').hidden = tab !== 'mensagens';
   if (tab === 'mensagens') $('templates-box').open = true;
   const showList = tab === 'lista';
@@ -868,10 +870,6 @@ async function loadCompany() { window.__loadCompany = loadCompany;
       if (companyProfile.logo) $('company-logo-preview').innerHTML = `<img src="${companyProfile.logo}" alt="Logo" style="max-height:80px;max-width:200px">`;
     } } catch(e) {}
 }
-const openCompany = $('open-company');
-if (openCompany) openCompany.addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('company-screen').hidden = false; loadCompany(); });
-const companyBack = $('company-back');
-if (companyBack) companyBack.addEventListener('click', () => { $('company-screen').hidden = true; });
 window.__saveCompany = async () => {
   if (!user) { $('company-status').textContent = '⚠️ Entre com Google pra salvar na sua conta.'; return; }
   const data = { name: $('company-name').value.trim(), phone: $('company-phone').value.trim(), city: $('company-city').value.trim(), logo: companyProfile.logo || null };

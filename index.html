@@ -232,10 +232,25 @@
           <a href="#" data-ctab="lista">👥 Clientes</a>
           <a href="#" data-ctab="ganhos">💰 Ganhos</a>
           <a href="#" data-ctab="mensagens">💬 Mensagens</a>
-          <a href="#" id="open-company">🏢 Empresa</a>
+          <a href="#" data-ctab="empresa">🏢 Empresa</a>
         </nav>
         <p class="note" id="clients-intro">Cadastre cada cliente com a piscina dele. Na visita, toque em “Usar na calculadora”, digite o teste, confira a receita e salve a visita no histórico do cliente. Depois dá pra mandar o relatório no WhatsApp dele.</p>
         <div id="earnings" class="save-bar" hidden></div>
+        <div id="company-box" hidden>
+      <div class="card">
+        <h2>🏢 Minha empresa</h2>
+        <p class="note">Isso sai no cabeçalho de todo relatório que você baixar/mandar pro cliente: logo, nome, telefone e cidade.</p>
+        <div id="company-logo-preview"></div>
+        <label>Logo da empresa<input id="company-logo" type="file" accept="image/*"></label>
+        <button id="company-logo-camera-btn" class="ghost" type="button">📷 Tirar foto da logo</button>
+        <input id="company-logo-camera" type="file" accept="image/*" capture="environment" hidden>
+        <label>Nome da empresa / profissional<input id="company-name" placeholder="Ex.: João Piscinas"></label>
+        <label>Telefone / WhatsApp<input id="company-phone" type="tel" inputmode="numeric" placeholder="Ex.: 16999999999 (só números)"></label>
+        <label>Cidade<input id="company-city" placeholder="Ex.: São Carlos - SP"></label>
+        <button id="company-save" class="primary">Salvar</button>
+        <p id="company-status" class="note"></p>
+      </div>
+        </div>
         <button id="show-client-form" class="primary">➕ Adicionar novo cliente</button>
         <div id="client-form" hidden>
         <div class="grid">
@@ -481,29 +496,13 @@
         <li><strong>Corpo também é produto:</strong> protetor solar, bronzeador, suor, urina, creme e cabelo soltam óleo e sujeira que consomem o cloro, turvam a água e formam cloramina (o cheiro forte e o olho ardendo). Tome uma ducha rápida antes de entrar, passe o protetor 20–30 min antes, vá ao banheiro antes e durante, e prenda o cabelo. Tem explicação completa em Dúvidas.</li>
       </ul>
     </section>
-  <section id="company-screen" class="pool-screen" hidden>
-      <button class="ghost pool-back" id="company-back">← Voltar</button>
-      <div class="card">
-        <h2>🏢 Minha empresa</h2>
-        <p class="note">Isso sai no cabeçalho de todo relatório que você baixar/mandar pro cliente: logo, nome, telefone e cidade.</p>
-        <div id="company-logo-preview"></div>
-        <label>Logo da empresa<input id="company-logo" type="file" accept="image/*"></label>
-        <button id="company-logo-camera-btn" class="ghost" type="button">📷 Tirar foto da logo</button>
-        <input id="company-logo-camera" type="file" accept="image/*" capture="environment" hidden>
-        <label>Nome da empresa / profissional<input id="company-name" placeholder="Ex.: João Piscinas"></label>
-        <label>Telefone / WhatsApp<input id="company-phone" type="tel" inputmode="numeric" placeholder="Ex.: 16999999999 (só números)"></label>
-        <label>Cidade<input id="company-city" placeholder="Ex.: São Carlos - SP"></label>
-        <button id="company-save" class="primary">Salvar</button>
-        <p id="company-status" class="note"></p>
-      </div>
-    </section>
 </main>
 
   <footer class="wrap">
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=37"></script>
-  <script type="module" src="assets/js/firebase.js?v=99"></script>
+  <script type="module" src="assets/js/app.js?v=38"></script>
+  <script type="module" src="assets/js/firebase.js?v=100"></script>
 </body>
 </html>

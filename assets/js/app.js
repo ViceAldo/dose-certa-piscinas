@@ -254,12 +254,6 @@ if (stepRecipe) stepRecipe.addEventListener('click', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#open-company')) {
-    e.preventDefault();
-    document.getElementById('company-screen').hidden = false;
-    document.getElementById('company-status').textContent = '';
-    if (window.__loadCompany) window.__loadCompany();
-  }
   if (e.target.closest('#company-save')) {
     const st = document.getElementById('company-status');
     st.textContent = 'Salvando…';
@@ -268,9 +262,6 @@ document.addEventListener('click', (e) => {
       else if (++tries < 20) setTimeout(attempt, 500);
       else st.textContent = '⚠️ Não consegui salvar agora. Recarregue a página e tente de novo.'; };
     attempt();
-  }
-  if (e.target.closest('#company-back')) {
-    document.getElementById('company-screen').hidden = true;
   }
 });
 
