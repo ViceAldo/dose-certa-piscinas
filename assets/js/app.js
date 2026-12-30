@@ -138,7 +138,7 @@ function calculate(scroll = false) {
       'Repouso 6–12h, sem ninguém na água'));
     steps.push(step('Aspirar drenando e completar a água', '', 'Válvula em DRENAR, aspire o fundo devagar e reponha a água. Retrolave o filtro depois.', ''));
     steps.push(step('Fechar a química (corrigir os números por último, alcalinidade no fim)', '', 'Agora sim, com a água limpa:', ''));
-    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
+    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(Math.max(2.5,(cya||0)*0.075), 'Cloro de manutenção'));
   } else if (cloudy) {
     steps.push(step('Retrolavar o filtro', '', 'Com a bomba desligada, ponha a alavanca em RETROLAVAR, ligue 2–3 min até a água do visorzinho do filtro sair limpa. Desligue, ponha em PRÉ-FILTRAR por 30s e depois volte para FILTRAR. Nunca mude a alavanca com a bomba ligada.', ''));
     steps.push(alkalinityStep(), phStep(7.4));
@@ -146,10 +146,10 @@ function calculate(scroll = false) {
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.clarifierCloudyMl.max), 'mL')}`,
       'Dilua em balde e distribua. Para decantar, alguns rótulos pedem dose maior — confira a embalagem.',
       'Recircular 1–2h, repouso 6–12h e aspirar drenando'));
-    steps.push(chlorineStep(2.5, 'Cloro de manutenção'));
+    steps.push(chlorineStep(Math.max(2.5,(cya||0)*0.075), 'Cloro de manutenção'));
   } else {
     steps.push(step('Limpeza física', '', 'Peneirar as folhas, limpar a borda com produto próprio pra borda, escovar paredes e fundo e aspirar com a válvula em FILTRAR.', ''));
-    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(2.5, 'Cloro de manutenção'));
+    steps.push(alkalinityStep(), phStep(7.4), chlorineStep(Math.max(2.5,(cya||0)*0.075), 'Cloro de manutenção'));
     steps.push(step('Algicida de manutenção (semanal)',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideMaintenanceMl.max), 'mL')}`,
       'Preferir livre de cobre. Respeite o intervalo do cloro do rótulo (8–12h).', ''));
