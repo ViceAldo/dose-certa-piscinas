@@ -180,6 +180,7 @@ function calculate(scroll = false) {
     try { await navigator.clipboard.writeText(text); $('copyRecipe').textContent = '✅ Copiado!'; }
     catch { $('copyRecipe').textContent = 'Selecione e copie o texto acima'; }
   });
+  if (typeof renderUsedFields==='function') renderUsedFields();
   if (scroll) { out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
