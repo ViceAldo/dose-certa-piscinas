@@ -23,6 +23,7 @@ const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const num = (id) => parseFloat(String($(id).value).replace(',', '.')) || 0;
 let user = null;
+let companyProfile = {};
 
 const APPEARANCE = { clear: 'Cristalina', cloudy: 'Leitosa', 'green-light': 'Verde clara', 'green-dark': 'Verde escura' };
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -858,7 +859,6 @@ document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('
   if (!showList) $('client-form').hidden = true;
 }));
 
-let companyProfile = {};
 async function loadCompany() { window.__loadCompany = loadCompany;
   if (!user) return;
   try { const snap = await getDoc(doc(db,'users',user.uid,'profile','company'));
