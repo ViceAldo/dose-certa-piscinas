@@ -886,5 +886,6 @@ if (companySave) companySave.addEventListener('click', async () => {
   await setDoc(doc(db,'users',user.uid,'profile','company'), data);
   companyProfile = data;
   if (data.logo) $('company-logo-preview').innerHTML = `<img src="${data.logo}" alt="Logo" style="max-height:80px;max-width:200px">`;
-  $('company-status').textContent = '✅ Salvo na sua conta! Já aparece nos próximos relatórios.';
+  $('company-status').textContent = '✅ Salvo na sua conta! Isso já sai no cabeçalho dos próximos relatórios que você baixar.';
+  $('company-status').scrollIntoView({behavior:'smooth',block:'center'});
 });
