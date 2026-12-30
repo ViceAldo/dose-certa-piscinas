@@ -306,3 +306,6 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .test-illu.dropper i::after{background:rgba(125,211,252,.55);border:1px solid #0284c7}
 
 .test-card{cursor:pointer}
+
+.test-illu.dropper i{clip-path:none;border-radius:6px 6px 3px 3px;overflow:visible}
+.test-illu.dropper i::after{z-index:3}
