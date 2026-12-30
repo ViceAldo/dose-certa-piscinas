@@ -259,6 +259,12 @@ document.addEventListener('click', (e) => {
     document.getElementById('company-screen').hidden = false;
     if (window.__loadCompany) window.__loadCompany();
   }
+  if (e.target.closest('#company-save')) {
+    const st = document.getElementById('company-status');
+    st.textContent = 'Salvando…';
+    if (window.__saveCompany) window.__saveCompany();
+    else st.textContent = '⚠️ Entre com Google pra salvar.';
+  }
   if (e.target.closest('#company-back')) {
     document.getElementById('company-screen').hidden = true;
   }

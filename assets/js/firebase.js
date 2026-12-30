@@ -871,8 +871,7 @@ const openCompany = $('open-company');
 if (openCompany) openCompany.addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('company-screen').hidden = false; loadCompany(); });
 const companyBack = $('company-back');
 if (companyBack) companyBack.addEventListener('click', () => { $('company-screen').hidden = true; });
-const companySave = $('company-save');
-if (companySave) companySave.addEventListener('click', async () => {
+window.__saveCompany = async () => {
   if (!user) { $('company-status').textContent = '⚠️ Entre com Google pra salvar na sua conta.'; return; }
   const data = { name: $('company-name').value.trim(), phone: $('company-phone').value.trim(), city: $('company-city').value.trim(), logo: companyProfile.logo || null };
   const file = $('company-logo').files[0];
@@ -888,6 +887,6 @@ if (companySave) companySave.addEventListener('click', async () => {
   if (data.logo) $('company-logo-preview').innerHTML = `<img src="${data.logo}" alt="Logo" style="max-height:80px;max-width:200px">`;
   $('company-status').textContent = '✅ Salvo! Isso já sai no cabeçalho dos próximos relatórios que você baixar.';
   $('company-status').scrollIntoView({behavior:'smooth',block:'center'});
-});
+};
 
 window.__loadCompany = loadCompany;
