@@ -693,11 +693,12 @@ ${(co.phone || co.city) ? `<div class="sub">${esc([co.phone, co.city].filter(Boo
 ${cards}
 <button onclick="window.print()">🖨️ Imprimir / salvar em PDF</button>
 <footer>Gerado pelo Dose Certa Piscinas</footer></div></body></html>`;
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `relatorio-${title.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.html`;
-  a.click(); URL.revokeObjectURL(a.href);
+  const w = window.open('', '_blank');
+  if (w) { w.document.write(html); w.document.close(); }
+  else { const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `relatorio-${title.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.html`;
+    a.click(); URL.revokeObjectURL(a.href); }
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
