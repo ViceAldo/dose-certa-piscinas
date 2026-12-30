@@ -594,6 +594,9 @@ $('save-templates-btn').addEventListener('click', async () => {
 });
 
 function calcDrain() {
+  if (!$('drain-volume').value && num('volume')) $('drain-volume').value = num('volume');
+  if (!$('drain-cya').value && $('cya').value) $('drain-cya').value = $('cya').value;
+  if (!$('drain-hardness').value && $('hardness').value) $('drain-hardness').value = $('hardness').value;
   const vol = num('drain-volume') || num('volume');
   const cya = num('drain-cya'), hard = num('drain-hardness');
   const parts = [];

@@ -197,3 +197,10 @@ document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"]')
 document.querySelectorAll('.topic-back').forEach((b) => b.addEventListener('click', () => {
   b.closest('section').hidden = true; document.body.style.overflow = '';
 }));
+
+// FAQ: uma dúvida aberta por vez
+document.querySelectorAll('#duvidas details').forEach((d) => {
+  d.addEventListener('toggle', () => {
+    if (d.open) document.querySelectorAll('#duvidas details[open]').forEach((o) => { if (o !== d) o.open = false; });
+  });
+});
