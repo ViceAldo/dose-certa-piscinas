@@ -323,7 +323,9 @@ async function clientAction(act, id) {
       if (!(await confirmBox('🗑️ Excluir registro?', 'Este registro sai do histórico para sempre. Não tem volta.'))) return;
       await deleteDoc(doc(db, 'users', user.uid, 'clients', id, 'visits', btn.dataset.delVisit));
       $('client-detail').innerHTML = '';
-      clientAction('hist', id);
+      await clientAction('hist', id);
+      const repBtn = $('client-detail').querySelector('[data-toggle-export]');
+      if (repBtn) repBtn.click();
     }));
     $('client-detail').querySelectorAll('[data-visit]').forEach((el) => el.addEventListener('click', (e) => {
       if (e.target.closest('button') || e.target.closest('.export-check') || e.target.closest('label')) return;
