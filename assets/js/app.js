@@ -183,9 +183,9 @@ function calculate(scroll = false) {
 
 $('calculate').addEventListener('click', () => {
   const out = $('result');
-  if (!out.hidden) { out.hidden = true; $('calculate').textContent = 'Ver a receita 👇'; return; }
+  if (!out.hidden) { out.hidden = true; const uf=document.getElementById('used-fields'); if(uf) uf.hidden=true; $('calculate').textContent = 'Ver a receita 👇'; return; }
   calculate(true);
-  $('calculate').textContent = 'Recolher a receita ▴';
+  $('calculate').textContent = 'Recolher a receita ▴'; const uf2=document.getElementById('used-fields'); if(uf2) uf2.hidden=false;
 });
 // Receita atualiza sozinha ao digitar, sem pular a tela.
 document.querySelectorAll('#calculadora input, #calculadora select').forEach((el) => {
