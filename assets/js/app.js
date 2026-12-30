@@ -68,7 +68,7 @@ function calculate(scroll = false) {
   if (cya !== null && cya < 0) invalid.push('cianúrico negativo');
   if (hardness !== null && hardness < 0) invalid.push('dureza negativa');
   if (volume <= 0 || volume > 500000) invalid.push('volume fora do plausível (1 a 500.000 L)');
-  if (ta > 500) invalid.push('alcalinidade acima de 500 ppm — confira o teste');
+  if (ta > 1000) invalid.push('alcalinidade acima de 1.000 ppm — confira o teste');
   if (fc > 30) invalid.push('cloro acima de 30 ppm — confira o teste, não entre na água');
   if (cya !== null && cya > 300) invalid.push('cianúrico acima de 300 ppm — confira o teste');
   if (hardness !== null && hardness > 2000) invalid.push('dureza acima de 2.000 ppm — confira o teste');
