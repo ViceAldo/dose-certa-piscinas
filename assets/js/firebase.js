@@ -834,6 +834,7 @@ async function renderEarnings() {
   box.innerHTML = `<h3>💰 Meus ganhos</h3>
     <p>💰 <strong>Fixo todo mês</strong> (mensalidade dos clientes de rotina): <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''}) · projeção do ano: <strong>${brl(monthly*12)}</strong></p>
     <p>🧾 <strong>Serviços avulsos</strong> (cobrado em visitas, sem rotina): (últimos ${entries.length} meses com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
+    ${clients.filter(c=>Number(c.price)>0).length?`<h4>📊 Fixo por cliente (mensalidade)</h4>`+clients.filter(c=>Number(c.price)>0).map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #e2e8f0"><span>${esc(c.name)}</span><strong>${brl(Number(c.price))}/mês</strong></div>`).join(''):''}
     ${entries.length?`<h4>📊 Serviços avulsos por mês</h4><div style="display:flex;align-items:flex-end;gap:4px">${bars}</div>`:'<p class="note">Nenhuma visita com valor cobrado ainda — salve uma visita com “Valor cobrado” e o gráfico aparece aqui.</p>'}
     <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita, separado pelo mês da visita.</p>`;
 }
