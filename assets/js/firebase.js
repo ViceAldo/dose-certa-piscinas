@@ -56,7 +56,7 @@ async function saveTest() {
   if (!user) return;
   const test = {
     createdAt: serverTimestamp(),
-    date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: $('save-time').value || new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
     volume: num('volume'),
     appearance: $('appearance').value,
     ph: num('ph'), alkalinity: num('alkalinity'), chlorine: num('chlorine'),
@@ -282,7 +282,7 @@ async function clientAction(act, id) {
   }
   if (act === 'save') {
     await addDoc(collection(db, 'users', user.uid, 'clients', id, 'visits'), {
-      date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), createdAt: serverTimestamp(),
+      date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: $('save-time').value || new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), createdAt: serverTimestamp(),
       appearance: $('appearance').value, ph: num('ph'), alkalinity: num('alkalinity'),
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
