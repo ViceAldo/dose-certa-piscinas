@@ -458,6 +458,7 @@ function loadIntoCalculator(t) {
   if (t.chlorineType) $('chlorineType').value = String(t.chlorineType);
   $('save-note').value = t.note || ''; $('save-price').value = t.price || '';
   closePoolScreen();
+  $('client-detail').innerHTML = '';
   $('clientes').hidden = true; document.body.style.overflow = '';
   $('volume').dispatchEvent(new Event('input'));
   document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' });
