@@ -27,6 +27,7 @@
           <a href="#calculadora">🧪 Calculadora</a>
           <a href="#" id="open-my-pool">📒 Minha piscina e histórico</a>
           <a href="#" id="open-clients">👥 Meus clientes <small>(para quem trabalha com piscinas)</small></a>
+          <a href="#" id="open-company">🏢 Minha empresa (logo do relatório)</a>
           <a href="#duvidas">❓ Dúvidas de iniciante</a>
           <a href="ebook/" target="_blank" rel="noopener">📖 Guia em PDF</a>
           <a href="#entrar-codigo" id="menu-code-link">🔑 Tenho um código de convite</a>
@@ -481,13 +482,27 @@
         <li><strong>Corpo também é produto:</strong> protetor solar, bronzeador, suor, urina, creme e cabelo soltam óleo e sujeira que consomem o cloro, turvam a água e formam cloramina (o cheiro forte e o olho ardendo). Tome uma ducha rápida antes de entrar, passe o protetor 20–30 min antes, vá ao banheiro antes e durante, e prenda o cabelo. Tem explicação completa em Dúvidas.</li>
       </ul>
     </section>
-  </main>
+  <section id="company-screen" class="pool-screen" hidden>
+      <button class="ghost pool-back" id="company-back">← Voltar</button>
+      <div class="card">
+        <h2>🏢 Minha empresa</h2>
+        <p class="note">Aparece no cabeçalho do relatório que você manda pro cliente. Fica salvo na sua conta — não perde ao limpar o histórico nem trocar de celular.</p>
+        <div id="company-logo-preview"></div>
+        <label>Logo da empresa<input id="company-logo" type="file" accept="image/*"></label>
+        <label>Nome da empresa / profissional<input id="company-name" placeholder="Ex.: João Piscinas"></label>
+        <label>Telefone / WhatsApp<input id="company-phone" placeholder="Ex.: (16) 99999-9999"></label>
+        <label>Cidade<input id="company-city" placeholder="Ex.: São Carlos - SP"></label>
+        <button id="company-save" class="primary">Salvar</button>
+        <p id="company-status" class="note"></p>
+      </div>
+    </section>
+</main>
 
   <footer class="wrap">
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
   <script type="module" src="assets/js/app.js?v=29"></script>
-  <script type="module" src="assets/js/firebase.js?v=88"></script>
+  <script type="module" src="assets/js/firebase.js?v=89"></script>
 </body>
 </html>

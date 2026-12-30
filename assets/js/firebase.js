@@ -651,8 +651,11 @@ function metricsHTML(tests) {
 }
 function exportReport(title, tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const lines = [`RELATÓRIO DE TRATAMENTO DE PISCINA — ${title}`, `Gerado em ${new Date().toLocaleString('pt-BR')} · Dose Certa Piscinas`, ''];
+  const co = (typeof companyProfile !== 'undefined') ? companyProfile : {};
+  const lines = [...(co.name?[co.name]:[]), ...((co.phone||co.city)?[[co.phone,co.city].filter(Boolean).join(' · ')]:[]),
+    `RELATÓRIO DE TRATAMENTO DE PISCINA — ${title}`, `Gerado em ${new Date().toLocaleString('pt-BR')} · Dose Certa Piscinas`, ''];
   rows.forEach(t=>{ lines.push(`${String(t.date).split('-').reverse().join('/')} · ${APPEARANCE[t.appearance]||''} · pH ${t.ph} · Alcalinidade ${t.alkalinity} ppm · Cloro ${t.chlorine} ppm${t.cya!=null?` · Cianúrico ${t.cya} ppm`:''}${t.hardness!=null?` · Dureza ${t.hardness} ppm`:''}${t.price?` · R$ ${Number(t.price).toFixed(2).replace('.',',')}`:''}`);
+    if (t.used) lines.push(`  Realmente usado: ${t.used}`);
     if (t.note) lines.push(`  Obs.: ${t.note}`);
     if (t.recipe) lines.push('  Receita aplicada:', ...String(t.recipe).split('\n').map(l=>'  '+l));
     lines.push(''); });
@@ -854,3 +857,34 @@ document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('
   document.querySelectorAll('#clientes .grid').forEach((g) => { g.hidden = !showList; });
   if (!showList) $('client-form').hidden = true;
 }));
+
+let companyProfile = {};
+async function loadCompany() {
+  if (!user) return;
+  try { const snap = await getDoc(doc(db,'users',user.uid,'profile','company'));
+    if (snap.exists()) { companyProfile = snap.data();
+      $('company-name').value = companyProfile.name||''; $('company-phone').value = companyProfile.phone||''; $('company-city').value = companyProfile.city||'';
+      if (companyProfile.logo) $('company-logo-preview').innerHTML = `<img src="${companyProfile.logo}" alt="Logo" style="max-height:80px;max-width:200px">`;
+    } } catch(e) {}
+}
+const openCompany = $('open-company');
+if (openCompany) openCompany.addEventListener('click', (e) => { e.preventDefault(); closeMenu(); $('company-screen').hidden = false; loadCompany(); });
+const companyBack = $('company-back');
+if (companyBack) companyBack.addEventListener('click', () => { $('company-screen').hidden = true; });
+const companySave = $('company-save');
+if (companySave) companySave.addEventListener('click', async () => {
+  if (!user) { $('company-status').textContent = '⚠️ Entre com Google pra salvar na sua conta.'; return; }
+  const data = { name: $('company-name').value.trim(), phone: $('company-phone').value.trim(), city: $('company-city').value.trim(), logo: companyProfile.logo || null };
+  const file = $('company-logo').files[0];
+  if (file) {
+    data.logo = await new Promise((resolve) => { const img = new Image();
+      img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 300/img.width);
+        c.width = img.width*s; c.height = img.height*s; c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL('image/png')); };
+      img.src = URL.createObjectURL(file); });
+  }
+  await setDoc(doc(db,'users',user.uid,'profile','company'), data);
+  companyProfile = data;
+  if (data.logo) $('company-logo-preview').innerHTML = `<img src="${data.logo}" alt="Logo" style="max-height:80px;max-width:200px">`;
+  $('company-status').textContent = '✅ Salvo na sua conta! Já aparece nos próximos relatórios.';
+});
