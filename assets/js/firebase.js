@@ -667,7 +667,7 @@ function exportReport(title, tests) {
       </div>
       <p><strong>Realmente usado:</strong> ${t.used ? esc(t.used) : '<em>não informado (vazio)</em>'}</p>
       ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
-      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
+      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').replace(/([a-zà-ÿ])(\d)/g, '$1 $2').replace(/(\d)([a-zà-ÿ])/g, '$1 $2').replace(/\.([A-ZÀ-Ý])/g, '. $1').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
     </section>`).join('');
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -702,7 +702,7 @@ async function compartilhar(){
     const file = new File([blob], 'relatorio.pdf', {type:'application/pdf'});
     if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title: document.title}); }
     else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='relatorio.pdf'; a.click(); }
-  } catch(e) { window.open('https://wa.me/?text=' + encodeURIComponent(document.body.innerText), '_blank'); }
+  } catch(e) { alert('Não consegui gerar o PDF aqui. Use o botão Imprimir / salvar em PDF.'); }
   btns.forEach(b=>b.style.display='');
 }
 </script>
@@ -716,7 +716,7 @@ async function compartilhar(){
 }
 function renderMetrics(box, tests, title) {
   if (!box) return;
-  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><button class="primary" data-toggle-export>📄 Relatório ▾</button><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-csv-btn">📊 Exportar planilha Excel (com logo)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
+  box.innerHTML = tests.length ? '<button class="primary" data-toggle-metrics>📈 Métricas e gráfico ▾</button><div data-metrics-body hidden style="display:none">' + metricsHTML(tests) + '<button class="ghost" data-recolher>▲ Recolher métricas</button></div><button class="primary" data-toggle-export>📄 Relatório ▾</button><div data-export-body hidden style="display:none"><p class="note">Marque 1, 2, 3... registros para exportar só os selecionados — sem marcar nenhum, exporta todos.</p><button class="primary" id="export-pdf-btn">📄 Gerar relatório PDF (selecionados)</button> <button class="primary" id="export-csv-btn">📊 Exportar planilha Excel (com logo)</button> <button class="ghost" data-recolher>▲ Recolher</button></div>' : '';
   const toggle = (bodySel, btn) => {
     const body = box.querySelector(bodySel);
     const open = body.hidden;
@@ -749,6 +749,8 @@ function renderMetrics(box, tests, title) {
   };
   const btn = box.querySelector('#export-report-btn');
   if (btn) btn.addEventListener('click', () => exportReport(title, selected()));
+  const pdfBtn = box.querySelector('#export-pdf-btn');
+  if (pdfBtn) pdfBtn.addEventListener('click', () => exportReport(title, selected()));
   const csvBtn = box.querySelector('#export-csv-btn');
   if (csvBtn) csvBtn.addEventListener('click', () => exportCSV(title, selected()));
 }
