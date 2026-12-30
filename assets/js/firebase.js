@@ -172,6 +172,7 @@ $('login-btn').addEventListener('click', async () => {
 let savingTest = false;
 let lastSavedKey = '';
 $('save-test-btn').addEventListener('click', async () => {
+  const _ph=Number($('ph').value); if (!($('ph').value) || _ph<0 || _ph>14) { $('save-status').textContent='⚠️ Confira o pH (0 a 14) antes de salvar.'; return; }
   if (savingTest) return;
   const key = [$('save-target').value, $('volume').value, $('appearance').value, $('ph').value, $('alkalinity').value, $('chlorine').value, $('cya').value, $('hardness').value, $('save-note').value, $('save-price').value].join('|');
   if (!editingRecord && key === lastSavedKey) { setSaveStatus('✅ Esse teste já foi salvo. Mude algum número para salvar um novo.'); return; }

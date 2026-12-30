@@ -21,7 +21,7 @@ function setShape(shape) {
   $('dimB-label').textContent = shape === 'oval' ? 'Diâmetro menor (m)' : 'Largura (m)';
   updateVolumeFromShape();
 }
-document.querySelectorAll('.main-shape-btn').forEach((btn) => btn.addEventListener('click', () => setShape(btn.dataset.shape)));
+document.querySelectorAll('.main-shape-btn').forEach((btn) => btn.addEventListener('click', () => { setShape(btn.dataset.shape); updateVolumeFromShape(); if (typeof calculate==='function') calculate(false); }));
 ['dimA', 'dimB', 'dimC'].forEach((id) => $(id).addEventListener('input', updateVolumeFromShape));
 
 function updateVolumeFromShape() {
