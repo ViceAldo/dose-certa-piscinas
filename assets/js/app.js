@@ -176,7 +176,12 @@ function calculate(scroll = false) {
   if (scroll) { out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
-$('calculate').addEventListener('click', () => calculate(true));
+$('calculate').addEventListener('click', () => {
+  const out = $('result');
+  if (!out.hidden) { out.hidden = true; $('calculate').textContent = 'Ver a receita 👇'; return; }
+  calculate(true);
+  $('calculate').textContent = 'Recolher a receita ▴';
+});
 // Receita atualiza sozinha ao digitar, sem pular a tela.
 document.querySelectorAll('#calculadora input, #calculadora select').forEach((el) => {
   el.addEventListener('input', () => calculate());
