@@ -809,7 +809,7 @@ async function refreshShare(c) {
 function exportCSV(title, tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const co = companyProfile || {};
-  const head = ['Data','Hora','Água','pH','Alcalinidade (ppm)','Cloro livre (ppm)','Cianúrico (ppm)','Dureza (ppm)','Valor (R$)','Realmente usado','Observação'];
+  const head = ['Data','Hora','Água','Alcalinidade (ppm)','pH','Cloro livre (ppm)','Cianúrico (ppm)','Dureza (ppm)','Valor (R$)','Realmente usado','Observação'];
   const trs = rows.map(t=>`<tr>${[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
     String(t.ph??'').replace('.',','), t.alkalinity??'', String(t.chlorine??'').replace('.',','),
     t.cya??'', t.hardness??'', t.price?Number(t.price).toFixed(2).replace('.',','):'',
