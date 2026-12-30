@@ -243,3 +243,6 @@ button[data-act="del"]{background:#fee2e2!important;border-color:#fca5a5!importa
 
 [data-toggle-metrics],[data-toggle-export]{background:var(--blue)!important}
 [data-toggle-metrics]:hover,[data-toggle-export]:hover,[data-toggle-metrics]:focus,[data-toggle-export]:focus{background:var(--blue)!important}
+
+*{-webkit-tap-highlight-color:transparent}
+button,.history-item,.client-item{-webkit-user-select:none;user-select:none}
