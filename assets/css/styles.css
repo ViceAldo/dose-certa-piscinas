@@ -313,3 +313,6 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 #company-screen{z-index:95}
 
 #clients-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+#auth-btn{margin-bottom:10px}
+.menu-links{display:flex;flex-direction:column;gap:10px}
