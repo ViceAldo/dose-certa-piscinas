@@ -55,7 +55,7 @@ async function saveTest() {
   if (!user) return;
   const test = {
     createdAt: serverTimestamp(),
-    date: new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
     volume: num('volume'),
     appearance: $('appearance').value,
     ph: num('ph'), alkalinity: num('alkalinity'), chlorine: num('chlorine'),
@@ -281,7 +281,7 @@ async function clientAction(act, id) {
   }
   if (act === 'save') {
     await addDoc(collection(db, 'users', user.uid, 'clients', id, 'visits'), {
-      date: new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), createdAt: serverTimestamp(),
+      date: $('save-date').value || new Date().toLocaleDateString('en-CA'), time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), createdAt: serverTimestamp(),
       appearance: $('appearance').value, ph: num('ph'), alkalinity: num('alkalinity'),
       chlorine: num('chlorine'), cya: $('cya').value === '' ? null : num('cya'),
       hardness: $('hardness').value === '' ? null : num('hardness'),
@@ -832,9 +832,9 @@ async function renderEarnings() {
   const totalVisits = entries.reduce((s,[,v])=>s+v.total,0);
   const totalCount = entries.reduce((s,[,v])=>s+v.count,0);
   box.innerHTML = `<h3>💰 Meus ganhos</h3>
-    <p>Mensalidades dos clientes: <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''}) · projeção do ano: <strong>${brl(monthly*12)}</strong></p>
-    <p>Cobrado em visitas (últimos ${entries.length} meses com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
-    ${entries.length?`<h4>📊 Cobrado por mês</h4><div style="display:flex;align-items:flex-end;gap:4px">${bars}</div>`:'<p class="note">Nenhuma visita com valor cobrado ainda — salve uma visita com “Valor cobrado” e o gráfico aparece aqui.</p>'}
+    <p>💰 <strong>Fixo todo mês</strong> (mensalidade dos clientes de rotina): <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''}) · projeção do ano: <strong>${brl(monthly*12)}</strong></p>
+    <p>🧾 <strong>Serviços avulsos</strong> (cobrado em visitas, sem rotina): (últimos ${entries.length} meses com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
+    ${entries.length?`<h4>📊 Serviços avulsos por mês</h4><div style="display:flex;align-items:flex-end;gap:4px">${bars}</div>`:'<p class="note">Nenhuma visita com valor cobrado ainda — salve uma visita com “Valor cobrado” e o gráfico aparece aqui.</p>'}
     <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita, separado pelo mês da visita.</p>`;
 }
 
