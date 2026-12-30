@@ -160,7 +160,7 @@ onAuthStateChanged(auth, async (u) => {
   if (u) {
     setStatus(`Olá, ${u.displayName || u.email}!`);
     renderPoolData(null);
-    try { await loadPoolProfile(); await loadHistory(); await loadClients(); await loadTemplates(); }
+    try { await loadPoolProfile(); await loadHistory(); await loadClients(); await loadTemplates(); await loadCompany(); }
     catch (e) { setStatus('Não consegui carregar seu histórico agora. Tente recarregar a página.'); }
   }
 });
