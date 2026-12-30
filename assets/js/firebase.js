@@ -868,7 +868,7 @@ async function loadCompany() {
     } } catch(e) {}
 }
 const openCompany = $('open-company');
-if (openCompany) openCompany.addEventListener('click', (e) => { e.preventDefault(); closeMenu(); $('company-screen').hidden = false; loadCompany(); });
+if (openCompany) openCompany.addEventListener('click', (e) => { e.preventDefault(); toggleMenu(false); $('company-screen').hidden = false; loadCompany(); });
 const companyBack = $('company-back');
 if (companyBack) companyBack.addEventListener('click', () => { $('company-screen').hidden = true; });
 const companySave = $('company-save');
