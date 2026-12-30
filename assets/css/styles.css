@@ -316,3 +316,6 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 
 #auth-btn{margin-bottom:10px}
 .menu-links{display:flex;flex-direction:column;gap:10px}
+
+#auth-btn{margin-bottom:14px !important}
+summary::marker{content:''}
