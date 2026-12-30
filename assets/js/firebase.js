@@ -423,9 +423,9 @@ async function clientAction(act, id) {
   }
 }
 $('add-client-btn').addEventListener('click', async () => {
-  if (!user) { $('clients-status').textContent = 'Entre na sua conta pelo menu ☰ primeiro.'; return; }
+  if (!user) { $('client-form-status').textContent = '⚠️ Entre na sua conta pelo menu ☰ primeiro.'; return; }
   const name = $('client-name').value.trim();
-  if (!name) { $('clients-status').textContent = 'Digite o nome do cliente.'; return; }
+  if (!name) { $('client-form-status').textContent = '⚠️ Falta o nome do cliente — digite o nome para salvar.'; $('client-name').focus(); $('client-name').scrollIntoView({behavior:'smooth',block:'center'}); return; }
   const data = {
     name, type: $('client-type').value, phone: $('client-phone').value.trim(), address: $('client-address').value.trim(),
     volume: num('client-volume') || null, day: $('client-day').value, time: $('client-time').value || '',
@@ -441,7 +441,7 @@ $('add-client-btn').addEventListener('click', async () => {
   }
   ['client-name','client-phone','client-address','client-volume','client-price','client-note','client-time'].forEach((i) => { $(i).value = ''; });
   $('client-day').value = '';
-  $('clients-status').textContent = `✅ Cliente ${name} salvo!`;
+  $('clients-status').textContent = `✅ Cliente ${name} salvo!`; $('client-form-status').textContent = '';
   $('client-form').hidden = true;
   $('show-client-form').textContent = '➕ Adicionar novo cliente';
   $('clients-list').hidden = false;
