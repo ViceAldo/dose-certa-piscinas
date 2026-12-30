@@ -301,3 +301,6 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 
 .test-illu.dropper i{width:12px;height:36px;background:linear-gradient(180deg,#fda4af 0 70%,transparent 70%);border:2px solid #0369a1;border-radius:6px 6px 2px 2px;transform:translateX(-50%) rotate(14deg);clip-path:polygon(0 0,100% 0,100% 72%,62% 100%,38% 100%,0 72%)}
 .test-illu.dropper i::before{top:-12px;left:50%;transform:translateX(-50%);width:14px;height:12px;background:#dc2626;border-radius:50% 50% 40% 40%}
+
+.test-illu.dropper i{background:linear-gradient(180deg,rgba(186,230,253,.35),rgba(186,230,253,.15))}
+.test-illu.dropper i::after{background:rgba(125,211,252,.55);border:1px solid #0284c7}
