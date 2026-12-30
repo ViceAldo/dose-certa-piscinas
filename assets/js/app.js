@@ -233,3 +233,12 @@ document.querySelectorAll('.test-card').forEach((card) => {
     box.innerHTML = info; box.dataset.current = card.dataset.test; box.hidden = false;
   });
 });
+
+const stepRecipe = document.getElementById('step-recipe');
+if (stepRecipe) stepRecipe.addEventListener('click', (e) => {
+  e.preventDefault();
+  calculate(true);
+  const out = document.getElementById('result');
+  out.hidden = false;
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
