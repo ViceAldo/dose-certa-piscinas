@@ -192,13 +192,18 @@ document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"], 
     if (id === 'calculadora') { ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = true; }); document.body.style.overflow = ''; document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' }); return; }
     if (id === 'calculadora') return;
     e.preventDefault();
+    const current = ['faixas','diagnostico','produtos','drenar','duvidas'].find((s) => !document.getElementById(s).hidden);
+    if (current && current !== id) window.__topicStack = [...(window.__topicStack || []), current];
     ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = s !== id; });
     document.body.style.overflow = 'hidden';
   });
 });
 
 document.querySelectorAll('.topic-back').forEach((b) => b.addEventListener('click', () => {
-  b.closest('section').hidden = true; document.body.style.overflow = '';
+  b.closest('section').hidden = true;
+  const prev = (window.__topicStack || []).pop();
+  if (prev) { document.getElementById(prev).hidden = false; document.body.style.overflow = 'hidden'; }
+  else document.body.style.overflow = '';
 }));
 
 // FAQ: uma dúvida aberta por vez
