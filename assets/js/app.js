@@ -69,7 +69,7 @@ function calculate(scroll = false) {
   if (hardness !== null && hardness < 0) invalid.push('dureza negativa');
   if (volume <= 0 || volume > 500000) invalid.push('volume fora do plausível (1 a 500.000 L)');
   if (ta > 1000) invalid.push('alcalinidade acima de 1.000 ppm — confira o teste');
-  if (cya !== null && cya > 300) invalid.push('cianúrico acima de 300 ppm — confira o teste');
+  if (cya !== null && cya > 1000) invalid.push('cianúrico acima de 1.000 ppm — confira o teste');
   if (hardness !== null && hardness > 2000) invalid.push('dureza acima de 2.000 ppm — confira o teste');
   if (invalid.length) { out.innerHTML = `<div class="alert danger">⚠️ Valor impossível: <strong>${invalid.join(', ')}</strong>. Confira o teste — sem corrigir, a receita sairia perigosa.</div>`; return; }
   if (missing.length) { out.innerHTML = `<div class="alert danger">⚠️ Falta preencher: <strong>${missing.join(', ')}</strong>. Sem esses números a receita sairia errada.</div>`; return; }
