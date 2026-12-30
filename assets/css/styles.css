@@ -298,3 +298,6 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .test-illu.dropper i::after{left:50%;margin-left:-3.5px;bottom:-10px;animation:gota3 2.2s ease-in infinite}
 @keyframes gota3{0%{transform:translate(6px,0) scale(.6);opacity:0}20%{opacity:1}55%{transform:translate(10px,16px) scale(1);opacity:1}65%,100%{transform:translate(11px,20px) scale(.7);opacity:0}}
 .test-illu.dropper b{right:auto;left:50%;transform:translateX(-50%);width:30px;height:40px}
+
+.test-illu.dropper i{width:12px;height:36px;background:linear-gradient(180deg,#fda4af 0 70%,transparent 70%);border:2px solid #0369a1;border-radius:6px 6px 2px 2px;transform:translateX(-50%) rotate(14deg);clip-path:polygon(0 0,100% 0,100% 72%,62% 100%,38% 100%,0 72%)}
+.test-illu.dropper i::before{top:-12px;left:50%;transform:translateX(-50%);width:14px;height:12px;background:#dc2626;border-radius:50% 50% 40% 40%}
