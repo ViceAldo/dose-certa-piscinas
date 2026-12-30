@@ -652,18 +652,51 @@ function metricsHTML(tests) {
 }
 function exportReport(title, tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const co = (typeof companyProfile !== 'undefined') ? companyProfile : {};
-  const lines = [...(co.name?[co.name]:[]), ...((co.phone||co.city)?[[co.phone,co.city].filter(Boolean).join(' · ')]:[]),
-    `RELATÓRIO DE TRATAMENTO DE PISCINA — ${title}`, `Gerado em ${new Date().toLocaleString('pt-BR')} · Dose Certa Piscinas`, ''];
-  rows.forEach(t=>{ lines.push(`${String(t.date).split('-').reverse().join('/')} · ${APPEARANCE[t.appearance]||''} · pH ${t.ph} · Alcalinidade ${t.alkalinity} ppm · Cloro ${t.chlorine} ppm${t.cya!=null?` · Cianúrico ${t.cya} ppm`:''}${t.hardness!=null?` · Dureza ${t.hardness} ppm`:''}${t.price?` · R$ ${Number(t.price).toFixed(2).replace('.',',')}`:''}`);
-    if (t.used) lines.push(`  Realmente usado: ${t.used}`);
-    if (t.note) lines.push(`  Obs.: ${t.note}`);
-    if (t.recipe) lines.push('  Receita aplicada:', ...String(t.recipe).split('\n').map(l=>'  '+l));
-    lines.push(''); });
-  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const co = companyProfile || {};
+  const num = (v) => String(v).replace('.', ',');
+  const cards = rows.map(t => `
+    <section class="card">
+      <h2>${String(t.date).split('-').reverse().join('/')}${t.time ? ' às ' + esc(t.time) : ''} · ${esc(APPEARANCE[t.appearance] || '')}</h2>
+      <div class="nums">
+        <div><span>pH</span><strong>${num(t.ph)}</strong></div>
+        <div><span>Alcalinidade</span><strong>${t.alkalinity} ppm</strong></div>
+        <div><span>Cloro livre</span><strong>${num(t.chlorine)} ppm</strong></div>
+        ${t.cya != null ? `<div><span>Cianúrico</span><strong>${t.cya} ppm</strong></div>` : ''}
+        ${t.hardness != null ? `<div><span>Dureza</span><strong>${t.hardness} ppm</strong></div>` : ''}
+        ${t.price ? `<div><span>Valor</span><strong>R$ ${Number(t.price).toFixed(2).replace('.', ',')}</strong></div>` : ''}
+      </div>
+      ${t.used ? `<p><strong>Realmente usado:</strong> ${esc(t.used)}</p>` : ''}
+      ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
+      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).split('\n').filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}
+    </section>`).join('');
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório — ${esc(title)}</title><style>
+body{font-family:system-ui,Arial,sans-serif;background:#e0f2fe;margin:0;padding:16px;color:#0f172a}
+.wrap{max-width:720px;margin:auto}header{background:linear-gradient(135deg,#0369a1,#0284c7);color:#fff;border-radius:16px;padding:20px;text-align:center}
+header img{max-height:90px;max-width:220px;background:#fff;border-radius:12px;padding:6px}
+h1{margin:8px 0 4px;font-size:1.4rem}.sub{opacity:.9;font-size:.9rem}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 2px 10px rgba(2,132,199,.15)}
+.card h2{margin:0 0 12px;color:#0369a1;font-size:1.1rem}.card h3{color:#0369a1}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.nums div{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px;text-align:center}
+.nums span{display:block;font-size:.75rem;color:#0369a1;text-transform:uppercase;letter-spacing:.04em}
+.nums strong{font-size:1.15rem}ol{padding-left:22px;line-height:1.55}li{margin:6px 0}
+footer{text-align:center;color:#0369a1;font-size:.85rem;margin:18px 0}
+button{background:#0284c7;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;width:100%;margin-top:14px}
+@media print{button{display:none}body{background:#fff;padding:0}}
+</style></head><body><div class="wrap">
+<header>${co.logo ? `<img src="${co.logo}" alt="Logo">` : ''}
+${co.name ? `<h1>${esc(co.name)}</h1>` : '<h1>🏊 Dose Certa Piscinas</h1>'}
+${(co.phone || co.city) ? `<div class="sub">${esc([co.phone, co.city].filter(Boolean).join(' · '))}</div>` : ''}
+<div class="sub">Relatório de tratamento de piscina — ${esc(title)}<br>Gerado em ${new Date().toLocaleString('pt-BR')}</div></header>
+${cards}
+<button onclick="window.print()">🖨️ Imprimir / salvar em PDF</button>
+<footer>Gerado pelo Dose Certa Piscinas</footer></div></body></html>`;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `relatorio-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.txt`;
+  a.download = `relatorio-${title.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.html`;
   a.click(); URL.revokeObjectURL(a.href);
 }
 function renderMetrics(box, tests, title) {
