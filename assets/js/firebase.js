@@ -667,7 +667,7 @@ function exportReport(title, tests) {
       </div>
       <p><strong>Realmente usado:</strong> ${t.used ? esc(t.used) : '<em>não informado (vazio)</em>'}</p>
       ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
-      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').replace(/([a-zà-ÿ])(\d)/g, '$1 $2').replace(/(\d)([a-zà-ÿ])/g, '$1 $2').replace(/\.([A-ZÀ-Ý])/g, '. $1').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
+      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/p H/g,'pH').replace(/m L/g,'mL').replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').replace(/([a-zà-ÿ])(\d)/g, '$1 $2').replace(/\.([A-ZÀ-Ý])/g, '. $1').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
     </section>`).join('');
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -896,7 +896,7 @@ async function renderEarnings() {
   const totalCount = entries.reduce((s,[,v])=>s+v.count,0);
   box.innerHTML = `<h3>💰 Meus ganhos</h3>
     <p>💰 <strong>Fixo todo mês</strong> (mensalidade dos clientes de rotina): <strong>${brl(monthly)}/mês</strong> (${clients.length} cliente${clients.length!==1?'s':''}) · projeção do ano: <strong>${brl(monthly*12)}</strong></p>
-    <p>🧾 <strong>Serviços avulsos</strong> (cobrado em visitas, sem rotina): (últimos ${entries.length} meses com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
+    <p>🧾 <strong>Serviços avulsos</strong> (cobrado em visitas, sem rotina): (últimos ${entries.length} ${entries.length===1?'mês':'meses'} com registro): <strong>${brl(totalVisits)}</strong> em ${totalCount} visita${totalCount!==1?'s':''}${totalCount?` · média de <strong>${brl(totalVisits/totalCount)}</strong> por visita`:''}</p>
     ${clients.filter(c=>Number(c.price)>0).length?`<h4>📊 Fixo por cliente (mensalidade)</h4>`+clients.filter(c=>Number(c.price)>0).map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #e2e8f0"><span>${esc(c.name)}</span><strong>${brl(Number(c.price))}/mês</strong></div>`).join(''):''}
     ${entries.length?`<h4>📊 Serviços avulsos por mês</h4><div style="display:flex;align-items:flex-end;gap:4px">${bars}</div>`:'<p class="note">Nenhuma visita com valor cobrado ainda — salve uma visita com “Valor cobrado” e o gráfico aparece aqui.</p>'}
     <p class="note">Soma automática: mensalidade vem do cadastro de cada cliente; o cobrado vem do campo “Valor cobrado” ao salvar cada visita, separado pelo mês da visita.</p>`;
