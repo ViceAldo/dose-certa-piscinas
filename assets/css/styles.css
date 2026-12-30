@@ -256,3 +256,10 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 
 .table-wrap{overflow-x:auto}
 .pool-screen{padding-bottom:24px}
+
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-50%;bottom:-18px;width:200%;height:36px;background:radial-gradient(circle at 10px -6px,transparent 14px,rgba(255,255,255,.35) 15px);background-size:40px 36px;animation:onda 6s linear infinite;pointer-events:none}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(40px)}}
+.card{animation:sobe .35s ease}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hero::after,.card{animation:none}}
