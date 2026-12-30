@@ -275,3 +275,12 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 @keyframes gota{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1}70%{transform:translateY(14px) scale(1);opacity:1}100%{transform:translateY(20px) scale(.8);opacity:0}}
 .test-card strong{margin-top:18px}
 @media (prefers-reduced-motion:reduce){.test-illu.dropper i::after{animation:none}}
+
+.test-illu.scale i{background:linear-gradient(90deg,#fef08a 0 50%,#fda4af 50%);position:relative;overflow:hidden}
+.test-illu.scale i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 10px,rgba(3,105,161,.35) 10px 11px)}
+.test-illu.scale i::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#0369a1;animation:escala 2.4s ease-in-out infinite alternate}
+@keyframes escala{from{opacity:.25}to{opacity:1}}
+.test-illu.strip i{animation:fita 2.4s ease-in-out infinite}
+.test-illu.strip i:nth-child(2){animation-delay:.2s}.test-illu.strip i:nth-child(3){animation-delay:.4s}.test-illu.strip i:nth-child(4){animation-delay:.6s}
+@keyframes fita{0%,100%{filter:saturate(.4)}50%{filter:saturate(1.4)}}
+@media (prefers-reduced-motion:reduce){.test-illu.scale i::after,.test-illu.strip i{animation:none}}
