@@ -172,7 +172,7 @@ $('login-btn').addEventListener('click', async () => {
 let savingTest = false;
 let lastSavedKey = '';
 $('save-test-btn').addEventListener('click', async () => {
-  const _ph=Number($('ph').value); if (!($('ph').value) || _ph<0 || _ph>14) { $('save-status').textContent='⚠️ Confira o pH (0 a 14) antes de salvar.'; return; }
+  const _ph=Number($('ph').value); if (!($('ph').value) || _ph<0 || _ph>14 || Number($('alkalinity').value)<0 || Number($('chlorine').value)<0) { $('save-status').textContent='⚠️ Confira os números antes de salvar.'; return; }
   if (savingTest) return;
   const key = [$('save-target').value, $('volume').value, $('appearance').value, $('ph').value, $('alkalinity').value, $('chlorine').value, $('cya').value, $('hardness').value, $('save-note').value, $('save-price').value].join('|');
   if (!editingRecord && key === lastSavedKey) { setSaveStatus('✅ Esse teste já foi salvo. Mude algum número para salvar um novo.'); return; }
@@ -868,9 +868,9 @@ if (menuCalcLink) menuCalcLink.addEventListener('click', (e) => {
 
 window.renderUsedFields = function renderUsedFields() {
   const box = $('used-fields'); if (!box) return;
-  const doses = window.__recipeDoses || [];
+  const doses = window.__recipeDoses || []; const prev={}; box.querySelectorAll('.used-input').forEach(i=>prev[i.dataset.title]=i.value);
   box.innerHTML = '<p class="note">🧪 <strong>O que você realmente usou</strong> (opcional): anote quanto pôs de cada item — pode ser diferente do indicado.</p>' +
-    doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g"></label>`).join('');
+    doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g" value="${esc(prev[d.title]||'')}"></label>`).join('');
 }
 document.getElementById('calculate').addEventListener('click', () => setTimeout(renderUsedFields, 50));
 document.querySelectorAll('#calculadora input, #calculadora select').forEach((el)=>el.addEventListener('input',()=>setTimeout(renderUsedFields,80)));
