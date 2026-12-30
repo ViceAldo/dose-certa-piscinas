@@ -667,7 +667,7 @@ function exportReport(title, tests) {
       </div>
       ${t.used ? `<p><strong>Realmente usado:</strong> ${esc(t.used)}</p>` : ''}
       ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
-      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).split('\n').filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : ''}
+      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
     </section>`).join('');
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
