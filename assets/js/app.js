@@ -69,7 +69,6 @@ function calculate(scroll = false) {
   if (hardness !== null && hardness < 0) invalid.push('dureza negativa');
   if (volume <= 0 || volume > 500000) invalid.push('volume fora do plausível (1 a 500.000 L)');
   if (ta > 1000) invalid.push('alcalinidade acima de 1.000 ppm — confira o teste');
-  if (fc > 30) invalid.push('cloro acima de 30 ppm — confira o teste, não entre na água');
   if (cya !== null && cya > 300) invalid.push('cianúrico acima de 300 ppm — confira o teste');
   if (hardness !== null && hardness > 2000) invalid.push('dureza acima de 2.000 ppm — confira o teste');
   if (invalid.length) { out.innerHTML = `<div class="alert danger">⚠️ Valor impossível: <strong>${invalid.join(', ')}</strong>. Confira o teste — sem corrigir, a receita sairia perigosa.</div>`; return; }
@@ -86,6 +85,7 @@ function calculate(scroll = false) {
     alerts.push(`<div class="alert danger"><strong>Cianúrico alto (${cya} ppm):</strong> o cloro fica preso no cianúrico e perde a força de matar alga e bactéria, mesmo aparecendo no teste. Drene cerca de <strong>${Math.round(cyaDilutionPercent(cya, 40))}%</strong> da água e reponha com água nova para voltar a ~40 ppm. Depois prefira cloro sem cianúrico. <a href="#drenar">Veja como drenar com segurança ↓</a></div>`);
   }
   if (cya !== null && cya >= 30) {
+    if (fc > 5) alerts.push('<div class="alert danger"><strong>Cloro muito alto:</strong> não entre na água. Espere baixar pra menos de 5 ppm e reteste.</div>');
     alerts.push(`<div class="alert warn">Com cianúrico em ${cya} ppm, o cloro livre mínimo recomendado é ~<strong>${minFreeChlorineForCya(cya).toFixed(1).replace('.', ',')} ppm</strong> (regra dos 7,5%).</div>`);
   }
 
