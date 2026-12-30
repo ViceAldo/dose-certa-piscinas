@@ -304,3 +304,5 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 
 .test-illu.dropper i{background:linear-gradient(180deg,rgba(186,230,253,.35),rgba(186,230,253,.15))}
 .test-illu.dropper i::after{background:rgba(125,211,252,.55);border:1px solid #0284c7}
+
+.test-card{cursor:pointer}

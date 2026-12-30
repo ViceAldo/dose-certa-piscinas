@@ -219,3 +219,17 @@ document.querySelectorAll('#duvidas details').forEach((d) => {
     if (d.open) document.querySelectorAll('#duvidas details[open]').forEach((o) => { if (o !== d) o.open = false; });
   });
 });
+
+const TEST_INFO = {
+  gota: '<strong>💧 Teste de gota — como funciona:</strong> você enche o tubo com água da piscina até a marca, pinga o reagente contando as gotas (o número exato vem na bula do seu kit) e a água muda de cor. No pH, o reagente deixa a água rosa; no cloro, amarela. Aí compara com a escala do kit. É o mais preciso dos três, porque a cor se forma na água toda. <strong>⚠️ Leia a bula do fornecedor:</strong> número de gotas, ordem e tempo de espera mudam de marca pra marca — e reagente vencido mente no resultado.',
+  fita: '<strong>🎞️ Teste de fita — como funciona:</strong> mergulha a tirinha na água, tira sem sacudir, espera os segundos da bula e compara cada quadradinho com a tabela da embalagem. Mede vários parâmetros de uma vez (pH, cloro, alcalinidade, cianúrico). É o mais rápido, mas o menos preciso: umidade e fita vencida alteram a cor. <strong>⚠️ Leia a bula do fornecedor:</strong> tempo de mergulho e de leitura são decisivos — ler tarde demais muda o resultado.',
+  escala: '<strong>🌈 Escala de cor — como funciona:</strong> é o kit de dois tubos da foto: um lado pro cloro (escala amarela), outro pro pH (escala rosa). Enche os tubos, pinga o reagente de cada lado, e compara a cor da água com os tons impressos ao lado, contra a luz. <strong>⚠️ Leia a bula do fornecedor:</strong> quantas gotas de cada reagente e qual lado é qual mudam por marca; compare sempre com luz do dia, não sob lâmpada amarela.'
+};
+document.querySelectorAll('.test-card').forEach((card) => {
+  card.addEventListener('click', () => {
+    const box = document.getElementById('test-detail');
+    const info = TEST_INFO[card.dataset.test];
+    if (!box.hidden && box.dataset.current === card.dataset.test) { box.hidden = true; return; }
+    box.innerHTML = info; box.dataset.current = card.dataset.test; box.hidden = false;
+  });
+});
