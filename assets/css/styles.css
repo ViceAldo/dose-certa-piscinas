@@ -292,3 +292,9 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .test-illu.dropper b{display:block;width:26px;height:44px;border:2px solid #0369a1;border-radius:4px 4px 10px 10px;position:absolute;bottom:0;right:2px;background:#e0f2fe;animation:tubo 2.2s ease-in-out infinite}
 @keyframes tubo{0%,55%{background:#e0f2fe}75%,100%{background:#fda4af}}
 @media (prefers-reduced-motion:reduce){.test-illu.dropper i::after,.test-illu.dropper b{animation:none}}
+
+.test-illu.dropper{width:44px;height:72px}
+.test-illu.dropper i{left:50%;transform:translateX(-50%) rotate(18deg);top:2px}
+.test-illu.dropper i::after{left:50%;margin-left:-3.5px;bottom:-10px;animation:gota3 2.2s ease-in infinite}
+@keyframes gota3{0%{transform:translate(6px,0) scale(.6);opacity:0}20%{opacity:1}55%{transform:translate(10px,16px) scale(1);opacity:1}65%,100%{transform:translate(11px,20px) scale(.7);opacity:0}}
+.test-illu.dropper b{right:auto;left:50%;transform:translateX(-50%);width:30px;height:40px}
