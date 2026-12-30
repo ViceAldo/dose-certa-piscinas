@@ -61,6 +61,13 @@ function calculate(scroll = false) {
   if ($('ph').value === '') missing.push('pH');
   if ($('alkalinity').value === '') missing.push('alcalinidade');
   if ($('chlorine').value === '') missing.push('cloro livre');
+  const invalid = [];
+  if (ph < 0 || ph > 14) invalid.push('pH fora da escala (0 a 14)');
+  if (ta < 0) invalid.push('alcalinidade negativa');
+  if (fc < 0) invalid.push('cloro negativo');
+  if (cya !== null && cya < 0) invalid.push('cianúrico negativo');
+  if (hardness !== null && hardness < 0) invalid.push('dureza negativa');
+  if (invalid.length) { out.innerHTML = `<div class="alert danger">⚠️ Valor impossível: <strong>${invalid.join(', ')}</strong>. Confira o teste — sem corrigir, a receita sairia perigosa.</div>`; return; }
   if (missing.length) { out.innerHTML = `<div class="alert danger">⚠️ Falta preencher: <strong>${missing.join(', ')}</strong>. Sem esses números a receita sairia errada.</div>`; return; }
 
   const green = appearance.startsWith('green');
