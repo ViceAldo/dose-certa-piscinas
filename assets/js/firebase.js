@@ -727,11 +727,11 @@ async function refreshShare(c) {
 
 function exportCSV(title, tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const head = 'Data;Hora;Agua;pH;Alcalinidade (ppm);Cloro livre (ppm);Cianurico (ppm);Dureza (ppm);Valor (R$);Observacao';
+  const head = 'Data;Hora;Agua;pH;Alcalinidade (ppm);Cloro livre (ppm);Cianurico (ppm);Dureza (ppm);Valor (R$);Realmente usado;Observacao';
   const lines = rows.map(t=>[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
     String(t.ph??'').replace('.',','), t.alkalinity??'', String(t.chlorine??'').replace('.',','),
     t.cya??'', t.hardness??'', t.price?Number(t.price).toFixed(2).replace('.',','):'',
-    String(t.note||'').replace(/;/g,',')].join(';'));
+    String(t.used||'').replace(/;/g,','), String(t.note||'').replace(/;/g,',')].join(';'));
   const blob = new Blob(['\ufeff'+[head,...lines].join('\n')], { type:'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -785,7 +785,7 @@ document.getElementById('calculate').addEventListener('click', () => setTimeout(
 
 async function renderEarnings() {
   const box = $('earnings'); if (!box || !user) return;
-  const monthly = clients.reduce((s,c)=>s+(Number(c.monthlyPrice)||0),0);
+  const monthly = clients.reduce((s,c)=>s+(Number(c.price)||0),0);
   const byMonth = new Map();
   for (const c of clients) {
     const snap = await getDocs(collection(db,'users',user.uid,'clients',c.id,'visits'));
