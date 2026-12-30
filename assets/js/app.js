@@ -275,9 +275,13 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'company-logo' && e.target.files[0]) {
+  if ((e.target.id === 'company-logo' || e.target.id === 'company-logo-camera') && e.target.files[0]) {
     const url = URL.createObjectURL(e.target.files[0]);
     document.getElementById('company-logo-preview').innerHTML =
       '<img src="' + url + '" alt="Logo escolhida" style="max-height:80px;max-width:200px"><p class="note">É essa logo que vai sair no relatório. Toque em Salvar pra confirmar.</p>';
   }
+});
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#company-logo-camera-btn')) document.getElementById('company-logo-camera').click();
 });

@@ -875,7 +875,7 @@ if (companyBack) companyBack.addEventListener('click', () => { $('company-screen
 window.__saveCompany = async () => {
   if (!user) { $('company-status').textContent = '⚠️ Entre com Google pra salvar na sua conta.'; return; }
   const data = { name: $('company-name').value.trim(), phone: $('company-phone').value.trim(), city: $('company-city').value.trim(), logo: companyProfile.logo || null };
-  const file = $('company-logo').files[0];
+  const file = $('company-logo').files[0] || $('company-logo-camera').files[0];
   if (file) {
     data.logo = await new Promise((resolve) => { const img = new Image();
       img.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 300/img.width);
