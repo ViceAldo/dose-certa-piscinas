@@ -168,9 +168,18 @@ $('login-btn').addEventListener('click', async () => {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) { setStatus('O login não foi concluído. Toque de novo para tentar.'); }
 });
+let savingTest = false;
+let lastSavedKey = '';
 $('save-test-btn').addEventListener('click', async () => {
-  try { await saveTest(); }
+  if (savingTest) return;
+  const key = [$('save-target').value, $('volume').value, $('appearance').value, $('ph').value, $('alkalinity').value, $('chlorine').value, $('cya').value, $('hardness').value, $('save-note').value, $('save-price').value].join('|');
+  if (!editingRecord && key === lastSavedKey) { setSaveStatus('✅ Esse teste já foi salvo. Mude algum número para salvar um novo.'); return; }
+  savingTest = true;
+  $('save-test-btn').disabled = true;
+  $('save-test-btn').textContent = 'Salvando…';
+  try { await saveTest(); lastSavedKey = key; }
   catch (e) { setSaveStatus('Não consegui salvar agora. Confira a internet e tente de novo.'); }
+  finally { savingTest = false; $('save-test-btn').disabled = false; $('save-test-btn').textContent = 'Salvar'; }
 });
 
 $('menu-account-btn').addEventListener('click', async () => {
