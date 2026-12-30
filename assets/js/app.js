@@ -53,7 +53,12 @@ function calculate(scroll = false) {
   const conc = num('chlorineType') <= 12 ? ((document.getElementById('liquidPct') ? num('liquidPct') : 11) || 11) : num('chlorineType');
   if ($('liquid-pct-wrap')) $('liquid-pct-wrap').hidden = num('chlorineType') > 12;
   const out = $('result');
-  if (!volume) { out.innerHTML = '<div class="alert danger">Informe o volume da piscina primeiro.</div>'; return; }
+  const missing = [];
+  if (!volume) missing.push('volume da piscina');
+  if ($('ph').value === '') missing.push('pH');
+  if ($('alkalinity').value === '') missing.push('alcalinidade');
+  if ($('chlorine').value === '') missing.push('cloro livre');
+  if (missing.length) { out.innerHTML = `<div class="alert danger">⚠️ Falta preencher: <strong>${missing.join(', ')}</strong>. Sem esses números a receita sairia errada.</div>`; return; }
 
   const green = appearance.startsWith('green');
   const darkGreen = appearance === 'green-dark';

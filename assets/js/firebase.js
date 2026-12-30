@@ -705,7 +705,10 @@ async function shareClient(c, days) {
   if (!token) return;
   try {
     const snap = await getDoc(doc(db,'shares',token));
-    if (!snap.exists()) return;
+    if (!snap.exists()) {
+      document.querySelector('main').innerHTML = '<section class="card"><h2>🔑 Código não encontrado</h2><p class="note">Esse código de convite não existe ou foi cancelado. Confira se digitou certo ou peça um convite novo para quem cuida da piscina.</p><p><a href="./">← Voltar para a calculadora</a></p></section>';
+      return;
+    }
     const s = snap.data();
     if (s.expiresAt && new Date(s.expiresAt) < new Date()) {
       document.querySelector('main').innerHTML = '<section class="card"><h2>⏰ Convite expirado</h2><p class="note">Este link de acompanhamento venceu. Peça um convite novo para quem cuida da piscina.</p></section>';
@@ -715,7 +718,7 @@ async function shareClient(c, days) {
     main.innerHTML = `<section class="card"><h2>🏊 Piscina de ${esc(s.clientName)}</h2>
       <p class="note">${s.volume?`Volume ${Number(s.volume).toLocaleString('pt-BR')} L · `:''}${s.day?`Visita ${esc(s.day)}${s.time?' às '+esc(s.time):''} · `:''}acompanhamento somente leitura</p>
       ${metricsHTML(s.visits||[])}
-      ${(s.visits||[]).map(t=>`<div class="history-item"><strong>${String(t.date).split('-').reverse().join('/')}</strong> · ${APPEARANCE[t.appearance]||''}<div class="history-nums">pH ${t.ph} · Alcalinidade ${t.alkalinity} ppm · Cloro ${t.chlorine} ppm</div>${t.note?`<div class="history-nums">📝 ${esc(t.note)}</div>`:''}</div>`).join('')}
+      ${(s.visits||[]).map(t=>`<div class="history-item"><strong>${String(t.date).split('-').reverse().join('/')}</strong> · ${APPEARANCE[t.appearance]||''}<div class="history-nums">Alcalinidade ${t.alkalinity} ppm · pH ${t.ph} · Cloro ${t.chlorine} ppm</div>${t.note?`<div class="history-nums">📝 ${esc(t.note)}</div>`:''}</div>`).join('')}
       <p class="note">Relatório gerado pelo Dose Certa Piscinas.</p></section>`;
     window.scrollTo(0,0);
   } catch(e) { console.warn(e); }

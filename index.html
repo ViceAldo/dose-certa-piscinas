@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dose Certa Piscinas — calculadora de tratamento</title>
   <meta name="description" content="Calculadora completa de tratamento de piscinas: volume, alcalinidade com bicarbonato, cloro, pH, ácido cianúrico, algicida, clarificante e a ordem certa de aplicação." />
-  <link rel="stylesheet" href="assets/css/styles.css?v=47" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=48" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>" />
 </head>
 <body>
@@ -28,7 +28,7 @@
           <a href="#" id="open-my-pool">📒 Minha piscina e histórico</a>
           <a href="#" id="open-clients">👥 Meus clientes <small>(para quem trabalha com piscinas)</small></a>
           <a href="#duvidas">❓ Dúvidas de iniciante</a>
-          <a href="ebook/">📖 Guia em PDF</a>
+          <a href="ebook/" target="_blank" rel="noopener">📖 Guia em PDF</a>
           <a href="#entrar-codigo" id="menu-code-link">🔑 Tenho um código de convite</a>
         </nav>
         <button id="menu-account-btn" class="primary">Entrar com Google</button>
@@ -46,7 +46,7 @@
         <a href="#produtos">Produtos</a>
         <a href="#drenar">Drenar água</a>
         <a href="#duvidas">Dúvidas</a>
-        <a href="ebook/">📖 Guia em PDF</a>
+        <a href="ebook/" target="_blank" rel="noopener">📖 Guia em PDF</a>
       </nav>
     </div>
   </header>
@@ -111,7 +111,7 @@
         <label>Dureza cálcica (ppm) <small class="hint">ideal: 200 a 400; se não mede, deixe vazio</small>
           <input id="hardness" type="number" min="0" step="1" placeholder="opcional" inputmode="numeric" />
         </label>
-        <label class="wide">Seu cloro granulado <small class="hint">olhe a % escrita no balde do seu cloro</small>
+        <label class="wide">Seu cloro <small class="hint">olhe a % escrita no balde do seu cloro</small>
           <select id="chlorineType">
             <option value="65">Hipoclorito de cálcio 65% (sem cianúrico) ⭐ recomendado p/ sol</option>
             <option value="56">Dicloro 56% estabilizado (já vem com cianúrico)</option>
@@ -343,7 +343,7 @@
           <tr><td>Bicarbonato de sódio</td><td>Subir alcalinidade</td><td>17 g sobem 10 ppm</td><td>Dividir dose grande; retestar em 4–6h</td></tr>
           <tr><td>Barrilha (carbonato de sódio)</td><td>Subir pH</td><td>Depende do pH e da alcalinidade</td><td>Aplicar fracionado (em partes) e testar de novo</td></tr>
           <tr><td>Redutor de pH / ácido</td><td>Baixar pH e alcalinidade</td><td>Depende do pH e da alcalinidade</td><td>Ácido na água, nunca água no ácido; use EPI (luvas e óculos)</td></tr>
-          <tr><td>Cloro (os 6 tipos abaixo)</td><td>Desinfetar</td><td>Manutenção ~3–4 g; choque pela conta de ppm</td><td>Nunca misturar com ácido ou outro cloro</td></tr>
+          <tr><td>Cloro (os 7 tipos abaixo)</td><td>Desinfetar</td><td>Manutenção ~3–4 g; choque pela conta de ppm</td><td>Nunca misturar com ácido ou outro cloro</td></tr>
           <tr><td>Algicida manutenção</td><td>Prevenir algas</td><td>3–5 mL/semana</td><td>Intervalo do cloro conforme rótulo (8–12h)</td></tr>
           <tr><td>Algicida choque</td><td>Matar algas</td><td>Varia por marca (ex.: 7–10 mL)</td><td>Preferir livre de cobre; vale o rótulo</td></tr>
           <tr><td>Clarificante / floculante (junta a sujeira fina)</td><td>Juntar a sujeira fina</td><td>1,5 mL na rotina; 3–6 mL água turva; pra decantar (afundar a sujeira) varia por marca</td><td>Repouso de 6–12h e aspirar drenando (jogando a água do fundo fora)</td></tr>
@@ -469,7 +469,7 @@
     <p>Dose Certa Piscinas — projeto de portfólio. Ferramenta de apoio: não substitui o rótulo do fabricante nem um profissional.</p>
   </footer>
 
-  <script type="module" src="assets/js/app.js?v=19"></script>
-  <script type="module" src="assets/js/firebase.js?v=81"></script>
+  <script type="module" src="assets/js/app.js?v=20"></script>
+  <script type="module" src="assets/js/firebase.js?v=82"></script>
 </body>
 </html>
