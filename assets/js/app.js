@@ -118,7 +118,7 @@ function calculate(scroll = false) {
     return step('pH OK', '', `${String(ph).replace('.', ',')} está no alvo (número ideal).`, '');
   };
   const chlorineStep = (target, label) => fc >= target
-    ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) já está no alvo (número ideal) de ~${target} ppm ou acima. Não jogue mais cloro; reteste amanhã.`, '')
+    ? step(label, 'Não precisa agora ✅', `Seu cloro livre (${String(fc).replace('.', ',')} ppm) está acima do alvo de ~${String(target).replace('.', ',')} ppm. Não jogue mais cloro; espere baixar e reteste. Não entre com cloro acima de 5 ppm.`, '')
     : step(label,
     conc <= 12 ? formatAmount(chlorineProductGrams(volume, fc, target, conc), 'mL') : formatAmount(chlorineProductGrams(volume, fc, target, conc)),
     conc <= 12 ? `Cloro líquido (hipoclorito de sódio ~${conc}%) para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Meça em mL, dilua em balde com água da piscina e aplique ao entardecer, com a bomba ligada. Se o seu líquido for 10% ou 12%, a dose muda um pouco — vale o rótulo.` : `Cloro granulado ${conc}% para levar o cloro livre de ${String(fc).replace('.', ',')} a ~${target} ppm. Dissolva em balde separado e aplique ao entardecer, com a bomba ligada.`,
