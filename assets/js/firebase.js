@@ -693,13 +693,17 @@ ${(co.phone || co.city) ? `<div class="sub">${esc([co.phone, co.city].filter(Boo
 ${cards}
 <button onclick="window.print()">🖨️ Imprimir / salvar em PDF</button>
 <button style="background:#25d366" onclick="compartilhar()">📤 Compartilhar (WhatsApp)</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 async function compartilhar(){
-  const file = new File([document.documentElement.outerHTML], 'relatorio.html', {type:'text/html'});
-  if (navigator.canShare && navigator.canShare({files:[file]})) {
-    try { await navigator.share({files:[file], title: document.title}); return; } catch(e) {}
-  }
-  window.open('https://wa.me/?text=' + encodeURIComponent(document.body.innerText), '_blank');
+  const btns = document.querySelectorAll('button'); btns.forEach(b=>b.style.display='none');
+  try {
+    const blob = await html2pdf().set({margin:8, filename:'relatorio.pdf', image:{type:'jpeg',quality:.95}, html2canvas:{scale:2,useCORS:true}, jsPDF:{unit:'mm',format:'a4'}}).from(document.querySelector('.wrap')).outputPdf('blob');
+    const file = new File([blob], 'relatorio.pdf', {type:'application/pdf'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title: document.title}); }
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='relatorio.pdf'; a.click(); }
+  } catch(e) { window.open('https://wa.me/?text=' + encodeURIComponent(document.body.innerText), '_blank'); }
+  btns.forEach(b=>b.style.display='');
 }
 </script>
 <footer>Gerado pelo Dose Certa Piscinas</footer></div></body></html>`;
