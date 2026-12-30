@@ -859,7 +859,7 @@ document.querySelectorAll('#clients-tabs a').forEach((a) => a.addEventListener('
 }));
 
 let companyProfile = {};
-async function loadCompany() {
+async function loadCompany() { window.__loadCompany = loadCompany;
   if (!user) return;
   try { const snap = await getDoc(doc(db,'users',user.uid,'profile','company'));
     if (snap.exists()) { companyProfile = snap.data();
@@ -889,3 +889,5 @@ if (companySave) companySave.addEventListener('click', async () => {
   $('company-status').textContent = '✅ Salvo! Isso já sai no cabeçalho dos próximos relatórios que você baixar.';
   $('company-status').scrollIntoView({behavior:'smooth',block:'center'});
 });
+
+window.__loadCompany = loadCompany;
