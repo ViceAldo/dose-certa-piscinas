@@ -665,7 +665,7 @@ function exportReport(title, tests) {
         ${t.hardness != null ? `<div><span>Dureza</span><strong>${t.hardness} ppm</strong></div>` : ''}
         ${t.price ? `<div><span>Valor</span><strong>R$ ${Number(t.price).toFixed(2).replace('.', ',')}</strong></div>` : ''}
       </div>
-      ${t.used ? `<p><strong>Realmente usado:</strong> ${esc(t.used)}</p>` : ''}
+      <p><strong>Realmente usado:</strong> ${t.used ? esc(t.used) : '<em>não informado (vazio)</em>'}</p>
       ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
       ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
     </section>`).join('');
