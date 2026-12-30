@@ -692,6 +692,16 @@ ${(co.phone || co.city) ? `<div class="sub">${esc([co.phone, co.city].filter(Boo
 <div class="sub">Relatório de tratamento de piscina — ${esc(title)}<br>Gerado em ${new Date().toLocaleString('pt-BR')}</div></header>
 ${cards}
 <button onclick="window.print()">🖨️ Imprimir / salvar em PDF</button>
+<button style="background:#25d366" onclick="compartilhar()">📤 Compartilhar (WhatsApp)</button>
+<script>
+async function compartilhar(){
+  const file = new File([document.documentElement.outerHTML], 'relatorio.html', {type:'text/html'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title: document.title}); return; } catch(e) {}
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(document.body.innerText), '_blank');
+}
+</script>
 <footer>Gerado pelo Dose Certa Piscinas</footer></div></body></html>`;
   const w = window.open('', '_blank');
   if (w) { w.document.write(html); w.document.close(); }
