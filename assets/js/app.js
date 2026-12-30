@@ -257,6 +257,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#open-company')) {
     e.preventDefault();
     document.getElementById('company-screen').hidden = false;
+    document.getElementById('company-status').textContent = '';
     if (window.__loadCompany) window.__loadCompany();
   }
   if (e.target.closest('#company-save')) {
