@@ -866,7 +866,7 @@ if (menuCalcLink) menuCalcLink.addEventListener('click', (e) => {
   $('calculadora').scrollIntoView({ behavior: 'smooth' });
 });
 
-function renderUsedFields() {
+window.renderUsedFields = function renderUsedFields() {
   const box = $('used-fields'); if (!box) return;
   const doses = window.__recipeDoses || [];
   box.innerHTML = '<p class="note">🧪 <strong>O que você realmente usou</strong> (opcional): anote quanto pôs de cada item — pode ser diferente do indicado.</p>' +
