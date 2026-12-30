@@ -806,15 +806,23 @@ async function refreshShare(c) {
 
 function exportCSV(title, tests) {
   const rows = [...tests].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const head = 'Data;Hora;Agua;pH;Alcalinidade (ppm);Cloro livre (ppm);Cianurico (ppm);Dureza (ppm);Valor (R$);Realmente usado;Observacao';
-  const lines = rows.map(t=>[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
+  const co = companyProfile || {};
+  const head = ['Data','Hora','Água','pH','Alcalinidade (ppm)','Cloro livre (ppm)','Cianúrico (ppm)','Dureza (ppm)','Valor (R$)','Realmente usado','Observação'];
+  const trs = rows.map(t=>`<tr>${[String(t.date).split('-').reverse().join('/'), t.time||'', APPEARANCE[t.appearance]||t.appearance||'',
     String(t.ph??'').replace('.',','), t.alkalinity??'', String(t.chlorine??'').replace('.',','),
     t.cya??'', t.hardness??'', t.price?Number(t.price).toFixed(2).replace('.',','):'',
-    String(t.used||'').replace(/;/g,','), String(t.note||'').replace(/;/g,',')].join(';'));
-  const blob = new Blob(['\ufeff'+[head,...lines].join('\n')], { type:'text/csv;charset=utf-8' });
+    t.used||'', t.note||''].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+  const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+  ${co.logo?`<img src="${co.logo}" width="180"><br>`:''}
+  ${co.name?`<h2>${esc(co.name)}</h2>`:''}
+  ${(co.phone||co.city)?`<p>${esc([co.phone,co.city].filter(Boolean).join(' · '))}</p>`:''}
+  <h3>Planilha de tratamento — ${esc(title)}</h3>
+  <table border="1"><tr>${head.map(h=>`<th style="background:#0284c7;color:#fff">${h}</th>`).join('')}</tr>${trs}</table>
+  </body></html>`;
+  const blob = new Blob(['\ufeff'+html], { type:'application/vnd.ms-excel;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `planilha-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.csv`;
+  a.download = `planilha-${title.toLowerCase().replace(/[^a-z0-9]+/gi,'-')}.xls`;
   a.click(); URL.revokeObjectURL(a.href);
 }
 
