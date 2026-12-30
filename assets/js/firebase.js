@@ -667,7 +667,7 @@ function exportReport(title, tests) {
       </div>
       <p><strong>Realmente usado:</strong> ${t.used ? esc(t.used) : '<em>não informado (vazio)</em>'}</p>
       ${t.note ? `<p><strong>Observação:</strong> ${esc(t.note)}</p>` : ''}
-      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/p H/g,'pH').replace(/m L/g,'mL').replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/(ppm)(Cloro|pH)/g, '$1 $2').replace(/([a-zà-ÿ])(\d)/g, '$1 $2').replace(/\.([A-ZÀ-Ý])/g, '. $1').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
+      ${t.recipe ? `<h3>🧾 Receita aplicada</h3><ol>${String(t.recipe).replace(/pH/g,'\u0001').replace(/mL/g,'\u0002').replace(/([a-zà-ÿ0-9])([A-ZÀ-Ý])/g, '$1 $2').replace(/([a-zà-ÿ])(\d)/g, '$1 $2').replace(/\.([A-ZÀ-Ý])/g, '. $1').replace(/\u0001/g,'pH').replace(/\u0002/g,'mL').split('\n').filter(Boolean).map(l => `<li>${esc(l.trim())}</li>`).join('')}</ol>` : ''}
     </section>`).join('');
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
