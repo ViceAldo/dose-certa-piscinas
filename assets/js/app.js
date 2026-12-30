@@ -186,7 +186,7 @@ document.querySelectorAll('.appearance-btn').forEach((btn) => {
 calculate();
 
 // Topicos escondidos: so aparecem ao clicar na aba (menos rolagem)
-document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"]').forEach((a) => {
+document.querySelectorAll('.tabs a[href^="#"], .menu-links a[href^="#duvidas"], #duvidas a[href^="#"], #result a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href').slice(1);
     if (id === 'calculadora') { ['faixas','diagnostico','produtos','drenar','duvidas'].forEach((s) => { document.getElementById(s).hidden = true; }); document.body.style.overflow = ''; document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' }); return; }
