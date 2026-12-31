@@ -129,7 +129,7 @@ function calculate(scroll = false) {
   if (green) {
     steps.push(step('Limpeza física e escovação', '', 'Peneire, escove paredes e fundo. Alga grudada na parede não morre só com produto.', ''));
     steps.push(phStep(7.1));
-    steps.push(chlorineStep(darkGreen ? 20 : 10, 'Supercloração (matar as algas)'));
+    steps.push(chlorineStep(Math.max(darkGreen ? 20 : 10,(cya||0)*0.4), 'Supercloração (matar as algas)'));
     steps.push(step('Algicida de choque sem cobre',
       `${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.min), 'mL')} a ${formatAmount(doseByVolume(volume, LABEL_DOSES.algicideShockMl.max), 'mL')}`,
       'Faixa de referência — a dose de choque varia muito por marca, vale o rótulo. Respeite o intervalo do cloro indicado na embalagem (costuma ser 8–12h).',
