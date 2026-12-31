@@ -870,7 +870,7 @@ window.renderUsedFields = function renderUsedFields() {
   const box = $('used-fields'); if (!box) return;
   const doses = window.__recipeDoses || []; const prev={}; box.querySelectorAll('.used-input').forEach(i=>prev[i.dataset.title]=i.value);
   box.innerHTML = '<p class="note">🧪 <strong>O que você realmente usou</strong> (opcional): anote quanto pôs de cada item — pode ser diferente do indicado.</p>' +
-    doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: ex.: 400 g" value="${esc(prev[d.title]||'')}"></label>`).join('');
+    doses.map((d) => `<label>${esc(d.title)} — indicado: ${esc(d.dose)}<input class="used-input" data-title="${esc(d.title)}" data-dose="${esc(d.dose)}" placeholder="Usei: quanto pôs" value="${esc(prev[d.title]||'')}"></label>`).join('');
 }
 document.getElementById('calculate').addEventListener('click', () => setTimeout(renderUsedFields, 50));
 document.querySelectorAll('#calculadora input, #calculadora select').forEach((el)=>el.addEventListener('input',()=>setTimeout(renderUsedFields,80)));
